@@ -1,0 +1,111 @@
+.ctl-slider {
+  display: grid;
+  grid-template-columns: 52px 1fr 64px;
+  align-items: center;
+  gap: 8px;
+}
+.ctl-slider.is-disabled {
+  opacity: 0.35;
+}
+.ctl-slider__value {
+  font-size: var(--fs-s);
+  text-align: right;
+}
+
+.ctl-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 30px;
+  padding: 0 10px 0 8px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius);
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: var(--fs-s);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+.ctl-toggle__led {
+  width: 6px;
+  height: 6px;
+  background: var(--line-2);
+}
+.ctl-toggle.is-on {
+  color: var(--ink);
+  border-color: var(--ink);
+}
+.ctl-toggle.is-on .ctl-toggle__led {
+  background: var(--ink);
+  box-shadow: 0 0 6px var(--ink);
+}
+.ctl-toggle--video.is-on {
+  border-color: var(--video);
+}
+.ctl-toggle--video.is-on .ctl-toggle__led {
+  background: var(--video);
+  box-shadow: 0 0 6px var(--video);
+}
+.ctl-toggle--audio.is-on {
+  border-color: var(--audio);
+}
+.ctl-toggle--audio.is-on .ctl-toggle__led {
+  background: var(--audio);
+  box-shadow: 0 0 6px var(--audio);
+}
+
+.ctl-trim {
+  display: grid;
+  gap: 2px;
+}
+.ctl-trim__strip {
+  position: relative;
+  height: 38px;
+  margin-bottom: 4px;
+  border: 1px solid var(--line-2);
+  background: var(--bg);
+  overflow: hidden;
+}
+.ctl-trim__strip > img,
+.ctl-trim__strip > .wave {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ctl-trim__mask {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: rgba(10, 10, 11, 0.78);
+}
+.ctl-trim__edge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+}
+.ctl-trim--video .ctl-trim__edge {
+  background: var(--video);
+}
+.ctl-trim--audio .ctl-trim__edge {
+  background: var(--audio);
+}
+
+.thumb {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+.thumb--none {
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  color: var(--faint);
+  background: repeating-linear-gradient(45deg, var(--panel-2) 0 4px, var(--bg) 4px 8px);
+}

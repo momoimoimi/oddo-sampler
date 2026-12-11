@@ -1,0 +1,91 @@
+# GAME SAMPLER
+
+> Collect fragments. Rebuild reality. Play your world.
+
+An experimental audiovisual sampler that runs in the browser. Video and audio are **separate materials**: each has its own library, and a pad points at one video and one audio independently (either may be empty). Press a pad and both start together.
+
+Version 0.1: Phase 0 (foundation) and Phase 1 (interface, mock samples, assignment).
+
+## Run it
+
+Needs [Node.js](https://nodejs.org) 20 or newer.
+
+```powershell
+npm install
+npm run dev
+```
+
+Open http://localhost:5173.
+
+To try it on a phone on the same Wi-Fi, run `npm run dev:lan` and open the `Network:` address it prints. Playback and import work over plain http; **camera and microphone (next phase) need https or localhost**.
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | dev server with hot reload |
+| `npm run dev:lan` | same, reachable from other devices on the network |
+| `npm run typecheck` | TypeScript check, no output files |
+| `npm run build` | type check + production build into `dist/` |
+| `npm run preview` | serve the built `dist/` |
+
+## How to play
+
+- **Pads**: tap or click to play. Keyboard: `1 2 3 4 / Q W E R / A S D F / Z X C V` (same shape as the grid). `Space` or `Esc` stops.
+- **PLAY / EDIT** switch (transport): in EDIT, pads only get selected (no sound); on a phone this opens the pad editor.
+- **Assign**: in a library, `→NN` puts that sample on the selected pad (`✓NN` takes it off again). On desktop you can also drag a library item onto any pad. In the pad editor, `SELECT VIDEO` / `SELECT AUDIO` open a picker.
+- **Import**: `+ IMPORT` in each library reads local files. Nothing is uploaded.
+- The demo kit is generated in code (canvas clips and synthesized sounds), so it works offline with no media files. `PROJECT ▾ → RELOAD DEMO KIT` brings it back.
+
+### Where settings live
+
+| Setting | Belongs to | Effect |
+|---|---|---|
+| Trim IN / OUT | sample | shared by every pad using that sample |
+| Video speed, audio volume, audio pitch | sample **and** pad | multiplied together |
+| Loop | pad | copied from the sample's default when assigned |
+| Video on / audio on | pad | mute one side of a pad without unassigning it |
+
+## Structure
+
+```
+src/
+  app/          App shell, layout, project store (useReducer + context)
+  components/   Header, VideoPreview, Transport, PadGrid, Pad, VideoLibrary,
+                AudioLibrary, PadEditor, SampleWaveform, common/
+  engine/       AudioEngine (Web Audio), VideoEngine (canvas), PlaybackEngine (pads)
+  services/     MediaImport (file -> sample), waveform peaks
+  mock/         generated demo clips, sounds and the demo project
+  hooks/        playback subscription, per-frame updates, pad keyboard
+  types/        VideoSample, AudioSample, Pad, Project
+  styles/       tokens.css (colours, type, spacing), global.css
+```
+
+- UI never touches Web Audio or `<video>` directly; it calls the engines in `src/engine/index.ts`.
+- **AudioEngine**: buffers (sample data) and voices (playback) are kept apart. A new `AudioBufferSourceNode` per trigger. Path: source → voice gain → master → analyser → out; effects go between voice gain and master later.
+- **VideoEngine**: every frame goes through one canvas, so effects can later be a canvas/WebGL pass. File videos play in hidden, muted `<video>` elements. A video sample never makes sound.
+- **PlaybackEngine**: one trigger starts both sides in the same tick; then each loops and ends on its own. One pad at a time for now (`CHOKE_ALL`); voices are already keyed by pad id for polyphony later.
+- Samples are stored once and referenced by id, so reusing a clip on many pads never copies it.
+
+## Browser notes
+
+| Topic | Note |
+|---|---|
+| Audio start | Browsers keep audio silent until a tap/click/key. The first pad press unlocks it (needed on iOS Safari). |
+| iOS silent switch | On iPhone, Web Audio is muted when the ring/silent switch is on silent. |
+| Pitch | Pitch is playback rate for now, so it also changes speed (tape style). Separate pitch/time needs a later DSP step. |
+| Video formats | What imports depends on the browser: MP4 (H.264) works everywhere; WebM not on older iOS; HEVC/MOV often only in Safari. Unreadable files show an error in the library. |
+| Recorded WebM | MediaRecorder WebM files often have no length in the header. Import seeks to the end to find it. |
+| Frame rate | Browsers don't expose a file's frame rate, so imported videos store `frameRate: null`. |
+| Fonts | Loaded from Google Fonts; falls back to system fonts offline. |
+
+## Not built yet
+
+- Saving to IndexedDB (header shows `MEMORY ONLY`: a reload brings back the demo kit and drops imports)
+- Camera and microphone recording, and the transport RECORD button
+- Settings panel
+- Effects, sequencer, several pads at once, MIDI, export
+
+## Next steps
+
+1. **Phase 2: local saving.** IndexedDB stores for projects, video blobs, audio blobs and thumbnails; restore on load.
+2. **Phase 3: capture.** Camera video and microphone audio with `getUserMedia` + `MediaRecorder`, preview, save to the library; permission and format detection per browser.
+3. Then: several pads at once, video/audio FX, the 16-step sequencer.

@@ -1,0 +1,131 @@
+.hdr {
+  grid-area: head;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-height: 48px;
+  padding: 0 2px;
+  border-bottom: 1px solid var(--line);
+}
+
+.hdr__logo {
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-dot);
+  font-weight: 900;
+  line-height: 0.82;
+  letter-spacing: 0.02em;
+  user-select: none;
+}
+.hdr__logo-a {
+  font-size: 20px;
+  color: var(--ink);
+}
+.hdr__logo-b {
+  font-size: 20px;
+  color: transparent;
+  -webkit-text-stroke: 0.6px var(--ink);
+}
+
+.hdr__project {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  flex: 0 1 260px;
+}
+.hdr__name {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px dashed transparent;
+  background: transparent;
+  font-size: var(--fs-m);
+}
+.hdr__name:hover,
+.hdr__name:focus {
+  outline: none;
+  border-bottom-color: var(--line-2);
+}
+
+.hdr__stats {
+  display: flex;
+  gap: 12px;
+  font-size: var(--fs-s);
+  color: var(--dim);
+}
+.hdr__stats b {
+  margin-right: 3px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.hdr__save {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  cursor: help;
+}
+.hdr__save-dot {
+  width: 6px;
+  height: 6px;
+  background: var(--faint);
+  animation: blink 2.4s steps(2) infinite;
+}
+
+.hdr__menu {
+  position: relative;
+}
+.hdr__dropdown {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 40;
+  min-width: 220px;
+  border: 1px solid var(--line-2);
+  background: var(--panel);
+}
+.hdr__item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: var(--fs-s);
+  text-align: left;
+}
+.hdr__item:last-child {
+  border-bottom: 0;
+}
+.hdr__item:hover {
+  background: var(--panel-2);
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.2;
+  }
+}
+
+@media (max-width: 819px) {
+  .hdr {
+    gap: 12px;
+  }
+  .hdr__stats,
+  .hdr__save .label {
+    display: none;
+  }
+  .hdr__logo-a,
+  .hdr__logo-b {
+    font-size: 16px;
+  }
+  .hdr__project {
+    flex: 1 1 auto;
+  }
+}

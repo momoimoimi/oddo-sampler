@@ -1,0 +1,135 @@
+import { useEffect, useRef } from 'react';
+import { useLookup, useStore } from '../../app/store';
+import { audioEngine, playbackEngine, videoEngine } from '../../engine';
+import type { IdleRenderer } from '../../engine/VideoEngine';
+import { useFrame, usePlayback } from '../../hooks/usePlayback';
+import { formatTime } from '../../lib/util';
+import './VideoPreview.css';
+
+const scope = new Float32Array(1024);
+
+/**
+ * Standby screen. When sound plays without a picture, it becomes an oscilloscope,
+ * so an audio-only pad still "shows" something.
+ */
+function makeIdleRenderer(getCaption: () => string): IdleRenderer {
+  return (g, w, h, now) => {
+    g.fillStyle = '#060607';
+    g.fillRect(0, 0, w, h);
+
+    // coarse grid
+    g.fillStyle = '#16161a';
+    for (let x = 0; x < w; x += 40) g.fillRect(x, 0, 1, h);
+    for (let y = 0; y < h; y += 40) g.fillRect(0, y, w, 1);
+
+    // sparse static, in 4px blocks
+    const t = Math.floor(now / 90);
+    for (let i = 0; i < 70; i++) {
+      const r = Math.sin(i * 12.9898 + t * 78.233) * 43758.5453;
+      const f = r - Math.floor(r);
+      const x = Math.floor(f * (w / 4)) * 4;
+      const y = Math.floor(((f * 7.13) % 1) * (h / 4)) * 4;
+      g.fillStyle = f > 0.5 ? '#26262c' : '#1c1c21';
+      g.fillRect(x, y, 4, 4);
+    }
+
+    const playingAudio = playbackEngine.getSnapshot().audio === 'playing';
+    if (playingAudio && audioEngine.readScope(scope)) {
+      g.strokeStyle = '#ff5631';
+      g.lineWidth = 3;
+      g.beginPath();
+      const step = scope.length / w;
+      for (let x = 0; x < w; x += 4) {
+        const v = scope[Math.floor(x * step)] ?? 0;
+        const y = Math.round((h / 2 + v * h * 0.42) / 4) * 4;
+        if (x === 0) g.moveTo(x, y);
+        else g.lineTo(x, y);
+      }
+      g.stroke();
+    } else {
+      g.fillStyle = '#2b2b31';
+      g.fillRect(0, Math.round(h / 2), w, 2);
+    }
+
+    g.font = '600 15px "IBM Plex Mono", monospace';
+    g.textAlign = 'center';
+    g.fillStyle = playingAudio ? '#8d8c86' : '#55554f';
+    g.fillText(getCaption(), w / 2, Math.round(h * 0.7));
+  };
+}
+
+export function VideoPreview() {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const timeRef = useRef<HTMLSpanElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
+  const snap = usePlayback();
+  const { state } = useStore();
+  const { padVideo, padAudio, videos } = useLookup();
+
+  const pad = snap.padId ? state.project.pads.find((p) => p.id === snap.padId) ?? null : null;
+  const selected = state.project.pads.find((p) => p.id === state.selectedPadId)!;
+
+  // caption for the standby screen; a ref so the canvas loop always reads the latest
+  const captionRef = useRef('');
+  captionRef.current =
+    snap.audio === 'playing'
+      ? 'AUDIO ONLY — NO VIDEO ON THIS PAD'
+      : snap.video === 'ended'
+        ? 'END OF CLIP'
+        : 'STANDBY — PRESS A PAD';
+
+  useEffect(() => {
+    const c = canvasRef.current;
+    if (!c) return;
+    videoEngine.idleRenderer = makeIdleRenderer(() => captionRef.current);
+    videoEngine.attach(c);
+    return () => videoEngine.detach(c);
+  }, []);
+
+  useFrame(() => {
+    const clock = playbackEngine.clock();
+    const t = clock.video ?? clock.audio;
+    const range = clock.video !== null ? snap.videoRange : snap.audioRange;
+    if (timeRef.current) {
+      timeRef.current.textContent =
+        t !== null && range ? `${formatTime(t - range[0])} / ${formatTime(range[1] - range[0])}` : '--:--.-- / --:--.--';
+    }
+    if (barRef.current) {
+      const p = playbackEngine.progress();
+      barRef.current.style.transform = `scaleX(${p === null ? 0 : Math.min(1, Math.max(0, p))})`;
+    }
+  });
+
+  const isPlaying = snap.video === 'playing' || snap.audio === 'playing';
+  const videoName =
+    snap.video !== 'off'
+      ? (pad ? padVideo(pad)?.name : videos.get(videoEngine.activeSampleId() ?? '')?.name) ?? null
+      : null;
+  const audioName = snap.audio !== 'off' && pad ? padAudio(pad)?.name ?? null : null;
+
+  return (
+    <section className="pv" aria-label="Visual preview">
+      <div className={`pv__screen ${isPlaying ? 'is-playing' : ''}`}>
+        <canvas ref={canvasRef} className="pv__canvas" />
+        <div className="pv__hud pv__hud--tl mono">
+          <span className="pv__pad">{isPlaying ? snap.label : selected.name}</span>
+        </div>
+        <div className="pv__hud pv__hud--tr mono">
+          <span className={`pv__state ${isPlaying ? 'is-on' : ''}`}>{isPlaying ? '▶ PLAY' : '■ STOP'}</span>
+        </div>
+        <div className="pv__hud pv__hud--bl mono">
+          <span className={`tag tag--video ${snap.video === 'playing' ? 'is-on' : ''}`}>V</span>
+          <span className="pv__src">{videoName ?? '—'}</span>
+          <span className={`tag tag--audio ${snap.audio === 'playing' ? 'is-on' : ''}`}>A</span>
+          <span className="pv__src">{audioName ?? (snap.audio === 'playing' ? snap.label : '—')}</span>
+        </div>
+        <div className="pv__hud pv__hud--br mono">
+          <span ref={timeRef} />
+        </div>
+        <div className="pv__progress">
+          <div ref={barRef} className="pv__bar" />
+        </div>
+      </div>
+    </section>
+  );
+}

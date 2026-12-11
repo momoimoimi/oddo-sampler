@@ -1,0 +1,41 @@
+:root {
+  /* surfaces: near-black to graphite */
+  --bg: #0a0a0b;
+  --panel: #101012;
+  --panel-2: #161619;
+  --line: #232328;
+  --line-2: #34343b;
+
+  /* ink: off-white down to faint */
+  --ink: #ecebe4;
+  --dim: #8d8c86;
+  --faint: #55554f;
+
+  /* signal colours: video and audio always keep their own colour */
+  --video: #c4ff3a;
+  --audio: #ff5631;
+  --video-ink: #10140a;
+  --audio-ink: #170806;
+
+  /* type */
+  --font-ui: 'IBM Plex Sans Condensed', 'Arial Narrow', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --font-dot: 'Doto', var(--font-mono);
+
+  --fs-xs: 10px;
+  --fs-s: 11px;
+  --fs-m: 13px;
+  --fs-l: 16px;
+
+  /* space */
+  --u: 4px;
+  --gap: 10px;
+  --pad-gap: 6px;
+  --radius: 2px;
+
+  /* motion */
+  --snap: 70ms;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  --tabbar-h: 58px;
+}

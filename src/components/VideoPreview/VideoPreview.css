@@ -1,0 +1,124 @@
+.pv {
+  grid-area: stage;
+  min-width: 0;
+}
+
+.pv__screen {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  width: min(100%, calc(var(--screen-max-h, 58vh) * 4 / 3));
+  margin: 0 auto;
+  border: 1px solid var(--line-2);
+  background: #000;
+  overflow: hidden;
+}
+/* screen corners: small registration marks instead of rounded bezels */
+.pv__screen::before,
+.pv__screen::after {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  width: 10px;
+  height: 10px;
+  border: 0 solid var(--ink);
+  pointer-events: none;
+}
+.pv__screen::before {
+  top: 6px;
+  left: 6px;
+  border-top-width: 1px;
+  border-left-width: 1px;
+}
+.pv__screen::after {
+  right: 6px;
+  bottom: 10px;
+  border-right-width: 1px;
+  border-bottom-width: 1px;
+}
+
+.pv__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+.pv__hud {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 60%;
+  font-size: var(--fs-s);
+  text-shadow: 0 0 2px #000, 0 0 6px #000;
+  pointer-events: none;
+}
+.pv__hud--tl {
+  top: 12px;
+  left: 22px;
+}
+.pv__hud--tr {
+  top: 12px;
+  right: 14px;
+}
+.pv__hud--bl {
+  bottom: 14px;
+  left: 14px;
+}
+.pv__hud--br {
+  bottom: 14px;
+  right: 22px;
+  color: var(--dim);
+}
+
+.pv__pad {
+  font-family: var(--font-dot);
+  font-weight: 900;
+  font-size: 18px;
+  letter-spacing: 0.04em;
+}
+.pv__state {
+  padding: 1px 6px;
+  border: 1px solid var(--line-2);
+  color: var(--dim);
+  background: rgba(0, 0, 0, 0.5);
+}
+.pv__state.is-on {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+.pv__src {
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--dim);
+}
+
+.pv__progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: var(--line);
+}
+.pv__bar {
+  height: 100%;
+  background: var(--ink);
+  transform-origin: left;
+  transform: scaleX(0);
+}
+
+@media (max-width: 819px) {
+  .pv__screen {
+    --screen-max-h: 34svh;
+  }
+  .pv__src {
+    max-width: 70px;
+  }
+  .pv__pad {
+    font-size: 14px;
+  }
+}

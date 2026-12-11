@@ -1,0 +1,223 @@
+.pad {
+  --pad-c: hsl(calc(var(--pad-hue) * 1deg) 92% 63%);
+  --progress: 0;
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  width: 100%;
+  padding: 0;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius);
+  background: var(--panel);
+  overflow: hidden;
+  text-align: left;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition: transform var(--snap) var(--ease), border-color var(--snap);
+}
+.pad:hover {
+  border-color: var(--dim);
+}
+.pad:active {
+  transform: scale(0.965);
+}
+
+/* ---- media layers ---- */
+.pad__media {
+  position: absolute;
+  inset: 0;
+}
+.pad__thumb {
+  filter: grayscale(0.55) brightness(0.62) contrast(1.1);
+  transition: filter 120ms;
+}
+.pad__thumb.is-muted {
+  filter: grayscale(1) brightness(0.3);
+}
+.pad__fill {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--pad-c) 16%, var(--panel));
+}
+.pad__wave {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 18px;
+  height: 28%;
+  opacity: 0.9;
+}
+.pad--audio .pad__wave {
+  top: 26%;
+  bottom: 22px;
+  height: auto;
+}
+.pad--av .pad__wave {
+  opacity: 0.75;
+  mix-blend-mode: screen;
+}
+.pad__wave.is-muted {
+  opacity: 0.18;
+}
+
+/* ---- labels ---- */
+.pad__top,
+.pad__bottom {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.pad__top {
+  top: 5px;
+}
+.pad__bottom {
+  bottom: 5px;
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  color: var(--dim);
+}
+.pad__num {
+  font-family: var(--font-dot);
+  font-weight: 900;
+  font-size: 17px;
+  line-height: 1;
+  color: var(--pad-c);
+  text-shadow: 0 0 4px #000;
+}
+.pad__tags {
+  display: flex;
+  gap: 2px;
+}
+.pad__tags .tag {
+  min-width: 13px;
+  height: 13px;
+  font-size: 8px;
+  background: rgba(0, 0, 0, 0.55);
+}
+.pad__tags .tag.is-on {
+  background: var(--video);
+}
+.pad__tags .tag--audio.is-on {
+  background: var(--audio);
+}
+.pad__key {
+  padding: 0 3px;
+  border: 1px solid var(--line-2);
+  background: rgba(0, 0, 0, 0.5);
+}
+
+/* ---- the four states ---- */
+.pad--empty {
+  background: repeating-linear-gradient(135deg, transparent 0 6px, #141417 6px 7px), var(--bg);
+  border-style: dashed;
+  border-color: var(--line-2);
+}
+.pad--empty .pad__num {
+  color: var(--faint);
+}
+.pad--empty .pad__kind {
+  color: var(--faint);
+}
+.pad--video {
+  border-color: color-mix(in srgb, var(--video) 35%, var(--line-2));
+}
+.pad--audio {
+  border-color: color-mix(in srgb, var(--audio) 35%, var(--line-2));
+}
+.pad--av {
+  border-color: color-mix(in srgb, var(--pad-c) 45%, var(--line-2));
+}
+
+/* ---- selection: corner brackets ---- */
+.pad.is-selected {
+  border-color: var(--ink);
+  border-style: solid;
+}
+.pad.is-selected::before,
+.pad.is-selected::after {
+  content: '';
+  position: absolute;
+  z-index: 3;
+  width: 9px;
+  height: 9px;
+  border: 0 solid var(--ink);
+  pointer-events: none;
+}
+.pad.is-selected::before {
+  top: -1px;
+  left: -1px;
+  border-top-width: 3px;
+  border-left-width: 3px;
+}
+.pad.is-selected::after {
+  right: -1px;
+  bottom: -1px;
+  border-right-width: 3px;
+  border-bottom-width: 3px;
+}
+
+/* ---- playing ---- */
+.pad.is-playing {
+  border-color: var(--pad-c);
+  box-shadow: 0 0 0 1px var(--pad-c), 0 0 18px -2px var(--pad-c);
+}
+.pad.is-playing .pad__thumb {
+  filter: none;
+}
+.pad.is-playing .pad__fill {
+  background: color-mix(in srgb, var(--pad-c) 34%, var(--panel));
+}
+.pad__progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: var(--pad-c);
+  transform-origin: left;
+  transform: scaleX(var(--progress));
+}
+.pad__flash {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  background: var(--pad-c);
+  mix-blend-mode: screen;
+  pointer-events: none;
+  animation: pad-flash 260ms steps(4) forwards;
+}
+@keyframes pad-flash {
+  from {
+    opacity: 0.85;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* ---- drag & drop target ---- */
+.pad.is-drop {
+  border-color: var(--ink);
+  border-style: solid;
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+@media (max-width: 819px) {
+  .pad__num {
+    font-size: 14px;
+  }
+  .pad__key,
+  .pad__tags .tag {
+    display: none;
+  }
+  .pad__bottom {
+    font-size: 8px;
+  }
+}

@@ -1,0 +1,133 @@
+.tp {
+  grid-area: transport;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.tp__group {
+  display: flex;
+  gap: 4px;
+}
+.tp__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius);
+  background: var(--panel);
+  font-family: var(--font-mono);
+  font-size: var(--fs-s);
+  letter-spacing: 0.08em;
+}
+.tp__btn svg {
+  width: 10px;
+  height: 10px;
+}
+.tp__btn:hover {
+  border-color: var(--ink);
+}
+.tp__btn:active {
+  background: var(--ink);
+  color: var(--bg);
+}
+.tp__btn.is-on {
+  border-color: var(--ink);
+}
+.tp__btn.is-on svg {
+  color: var(--video);
+}
+
+.tp__active {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tp__active-cells {
+  display: grid;
+  grid-template-columns: repeat(8, 5px);
+  gap: 2px;
+}
+.tp__active-cells i {
+  width: 5px;
+  height: 5px;
+  background: var(--line-2);
+}
+.tp__active-cells i.is-last {
+  background: var(--dim);
+}
+.tp__active-cells i.is-on {
+  background: var(--ink);
+  box-shadow: 0 0 4px var(--ink);
+}
+.tp__active-num {
+  font-family: var(--font-dot);
+  font-weight: 900;
+  font-size: 22px;
+  line-height: 1;
+  min-width: 2ch;
+}
+
+.tp__vol {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 140px;
+  max-width: 260px;
+}
+.tp__vol-num {
+  font-size: var(--fs-s);
+  color: var(--dim);
+}
+
+.tp__mode {
+  display: flex;
+  margin-left: auto;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius);
+}
+.tp__mode button {
+  height: 34px;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: var(--fs-s);
+  letter-spacing: 0.08em;
+  color: var(--dim);
+}
+.tp__mode button.is-on {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+@media (max-width: 819px) {
+  .tp {
+    gap: 8px 10px;
+    padding: 6px 0;
+  }
+  .tp__btn span {
+    display: none;
+  }
+  .tp__btn {
+    width: 40px;
+    justify-content: center;
+    padding: 0;
+  }
+  .tp__active .label,
+  .tp__active-cells {
+    display: none;
+  }
+  .tp__vol {
+    flex: 1 1 80px;
+  }
+  .tp__vol .label {
+    display: none;
+  }
+}

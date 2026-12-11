@@ -1,0 +1,190 @@
+.boot {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  font-size: var(--fs-s);
+  letter-spacing: 0.2em;
+  color: var(--dim);
+}
+
+/* =========================================================
+   Desktop: the whole screen is one instrument
+   ┌ head ───────────────────────────────┐
+   │ stage (preview)      │ pads 4×4     │
+   │ transport ──────────────────────────│
+   │ libs (video | audio) │ pad editor   │
+   ========================================================= */
+.app {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(360px, 1fr);
+  grid-template-rows: auto auto auto minmax(420px, 1fr);
+  grid-template-areas:
+    'head head'
+    'stage pads'
+    'transport transport'
+    'libs editor';
+  gap: 12px 16px;
+  min-height: 100%;
+  max-width: 1680px;
+  margin: 0 auto;
+  padding: 8px 16px 16px;
+}
+
+.pads {
+  align-self: center;
+}
+
+.libs {
+  grid-area: libs;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  min-height: 0;
+  height: clamp(420px, 46vh, 640px);
+}
+.ed {
+  grid-area: editor;
+  height: clamp(420px, 46vh, 640px);
+}
+
+.scrim,
+.tabbar {
+  display: none;
+}
+
+/* narrower desktops: stack the two libraries */
+@media (max-width: 1179px) and (min-width: 820px) {
+  .libs {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+  .libs .lib {
+    height: 320px;
+  }
+  .ed {
+    height: auto;
+    max-height: 660px;
+    align-self: start;
+  }
+}
+
+/* =========================================================
+   Phone: preview, transport and pads on screen;
+   libraries and editor slide up as sheets from a bottom tab bar
+   ========================================================= */
+@media (max-width: 819px) {
+  .app {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    grid-template-areas:
+      'head'
+      'stage'
+      'transport'
+      'pads';
+    gap: 8px;
+    padding: 4px 10px calc(var(--tabbar-h) + 14px + env(safe-area-inset-bottom));
+  }
+
+  .libs {
+    display: contents;
+  }
+
+  .panel-video,
+  .panel-audio,
+  .panel-pad {
+    position: fixed;
+    z-index: 30;
+    left: 0;
+    right: 0;
+    bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+    height: auto;
+    max-height: min(72svh, 640px);
+    border-left: 0;
+    border-right: 0;
+    border-bottom: 0;
+    border-top: 1px solid var(--line-2);
+    transform: translateY(105%);
+    visibility: hidden;
+    transition: transform 180ms var(--ease), visibility 0s 180ms;
+  }
+  .panel-video[data-open='true'],
+  .panel-audio[data-open='true'],
+  .panel-pad[data-open='true'] {
+    transform: none;
+    visibility: visible;
+    transition: transform 180ms var(--ease);
+  }
+  .panel-video .lib__close,
+  .panel-audio .lib__close,
+  .panel-pad .ed__close {
+    display: inline-flex;
+  }
+
+  .scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: block;
+    border: 0;
+    padding: 0;
+    background: rgba(0, 0, 0, 0.55);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 180ms;
+  }
+  .app.has-sheet .scrim {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .tabbar {
+    position: fixed;
+    z-index: 35;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.2fr;
+    height: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom);
+    border-top: 1px solid var(--line-2);
+    background: var(--bg);
+  }
+  .tabbar__btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 0;
+    border-right: 1px solid var(--line);
+    background: transparent;
+    font-family: var(--font-mono);
+    font-size: var(--fs-s);
+    letter-spacing: 0.1em;
+    color: var(--dim);
+  }
+  .tabbar__btn:last-child {
+    border-right: 0;
+  }
+  .tabbar__btn.is-on {
+    color: var(--ink);
+    background: var(--panel-2);
+  }
+  .tabbar__mark {
+    width: 8px;
+    height: 8px;
+    background: var(--line-2);
+  }
+  .tabbar__btn--video .tabbar__mark {
+    background: var(--video);
+  }
+  .tabbar__btn--audio .tabbar__mark {
+    background: var(--audio);
+  }
+  .tabbar__num {
+    font-family: var(--font-dot);
+    font-weight: 900;
+    font-size: 18px;
+    color: var(--ink);
+  }
+}
