@@ -100,7 +100,7 @@ const renderChord = () => {
 };
 
 /* ------------------------------------------------------------------ */
-/* Moog-style voice parts: soft (band-limited) oscillators, a 4-pole   */
+/* Analog-synth voice parts: soft (band-limited) oscillators, a 4-pole   */
 /* ladder low-pass with resonance, and a little drive. Warm, round,    */
 /* no fizzy top end.                                                   */
 /* ------------------------------------------------------------------ */
@@ -207,7 +207,7 @@ const renderDrone = () => {
 };
 
 /** Classic squelchy bass line: filter envelope per note, accents, glide (120 bpm, 4 s loop). */
-const renderMoogBass = () => {
+const renderAnalogBass = () => {
   const step = 0.25;
   const notes = [36, 36, 48, 36, 39, 36, 41, 43, 36, 36, 48, 36, 39, 43, 41, 34];
   const accent = [1, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1, 0, 0, 1, 0, 0];
@@ -238,43 +238,6 @@ const renderMoogBass = () => {
   return fadeEdges(normalize(d));
 };
 
-/** Mellow lead phrase: square + saw through a gentle filter, glide and late vibrato. */
-const renderSoftLead = () => {
-  const len = 3.2;
-  const d = buf(len);
-  const phrase: [number, number][] = [
-    [67, 0],
-    [70, 0.42],
-    [72, 0.84],
-    [75, 1.5],
-    [74, 1.9],
-    [72, 2.2],
-  ];
-  const o1 = new Osc(0);
-  const o2 = new Osc(0.4);
-  const vib = new Osc(0);
-  const lad = new Ladder();
-  let freq = mtof(phrase[0][0]);
-  let noteStart = 0;
-  let k = 0;
-  for (let i = 0; i < d.length; i++) {
-    const t = i / SR;
-    while (k + 1 < phrase.length && t >= phrase[k + 1][1]) {
-      k++;
-      noteStart = t;
-    }
-    freq += (mtof(phrase[k][0]) - freq) * (1 - Math.exp(-1 / (0.06 * SR)));
-    const sinceNote = t - noteStart;
-    const vibDepth = 0.006 * Math.min(1, Math.max(0, (sinceNote - 0.18) / 0.3));
-    const f = freq * (1 + vibDepth * vib.tri(5.4));
-    const amp = Math.min(1, t / 0.03) * Math.min(1, Math.max(0, (len - t) / 0.7));
-    const cut = 700 + 900 * Math.exp(-sinceNote * 4) + 300 * amp;
-    const s = o1.square(f, 0.38) * 0.6 + o2.saw(f * 0.5) * 0.35;
-    d[i] = drive(lad.process(s * 0.5, cut, 0.3), 1.3) * amp;
-  }
-  return fadeEdges(normalize(d, 0.85), 10);
-};
-
 /** Resonant "bwop" plucks: an arpeggio where every note squelches through the filter. */
 const renderFilterBlips = () => {
   const step = 0.125;
@@ -295,28 +258,61 @@ const renderFilterBlips = () => {
   return fadeEdges(normalize(d, 0.85));
 };
 
-/** Wind from the noise generator: soft noise through a resonant filter sweeping slowly (loops on 6 s). */
-const renderNoiseSweep = () => {
-  const len = 6;
+/** Plain, gentle keys: soft plucked notes of one chord, no glide or vibrato. */
+const renderSoftKeys = () => {
+  const len = 3.2;
   const d = buf(len);
+  const notes: [number, number][] = [
+    [60, 0],
+    [64, 0.4],
+    [67, 0.8],
+    [72, 1.2],
+  ];
+  notes.forEach(([m, at]) => {
+    const f = mtof(m);
+    const o1 = new Osc(0);
+    const o2 = new Osc(0.25);
+    const lad = new Ladder();
+    const start = Math.round(at * SR);
+    for (let i = 0; start + i < d.length; i++) {
+      const t = i / SR;
+      const amp = Math.min(1, t / 0.008) * Math.exp(-t * 1.6);
+      const cut = 500 + 900 * Math.exp(-t * 6);
+      const s = o1.tri(f) * 0.7 + o2.saw(f) * 0.25;
+      d[start + i] += lad.process(s * 0.5, cut, 0.1) * amp * 0.6;
+    }
+  });
+  return fadeEdges(normalize(d, 0.8), 20);
+};
+
+/** Riser: two detuned saws slide up an octave while the filter opens, then let go (one-shot). */
+const renderRiseFx = () => {
+  const len = 4;
+  const d = buf(len);
+  const o1 = new Osc(0);
+  const o2 = new Osc(0.5);
   const noise = pinkNoise(seeded(41));
   const lad = new Ladder();
+  const base = mtof(43);
   for (let i = 0; i < d.length; i++) {
     const t = i / SR;
-    const sweep = 0.5 - 0.5 * Math.cos((TAU * t) / len);
-    const gust = 0.5 - 0.5 * Math.cos((TAU * t * 3) / len);
-    const cut = 260 + 1100 * sweep + 250 * gust;
-    d[i] = lad.process(noise() * 1.2, cut, 0.72);
+    const p = Math.min(1, t / 3.2); // rise for 3.2 s
+    const curve = p * p;
+    const f = base * Math.pow(2, curve);
+    const s = o1.saw(f) * 0.5 + o2.saw(f * 1.006) * 0.5 + noise() * 0.25 * curve;
+    const cut = 150 + 2200 * curve;
+    const amp = Math.min(1, t / 0.4) * (t < 3.2 ? 0.4 + 0.6 * curve : Math.exp(-(t - 3.2) * 6));
+    d[i] = drive(lad.process(s * 0.5, cut, 0.5), 1.4) * amp;
   }
-  return fadeEdges(normalize(d, 0.75), 30);
+  return fadeEdges(normalize(d, 0.85), 10);
 };
 
 export const proceduralAudios: Record<ProceduralAudioId, ProceduralAudioDef> = {
   'low-drone': { name: 'low_drone', duration: 6, loop: true, render: renderDrone },
-  'moog-bass': { name: 'moog_bass', duration: 4, loop: true, render: renderMoogBass },
+  'analog-bass': { name: 'analog_bass', duration: 4, loop: true, render: renderAnalogBass },
   'drum-loop': { name: 'drum_loop', duration: 4.8, loop: true, render: renderDrums },
-  'soft-lead': { name: 'soft_lead', duration: 3.2, loop: false, render: renderSoftLead },
+  'soft-keys': { name: 'soft_keys', duration: 3.2, loop: false, render: renderSoftKeys },
   'filter-blips': { name: 'filter_blips', duration: 2, loop: false, render: renderFilterBlips },
   'tape-chord': { name: 'tape_chord', duration: 5, loop: false, render: renderChord },
-  'noise-sweep': { name: 'noise_sweep', duration: 6, loop: true, render: renderNoiseSweep },
+  'rise-fx': { name: 'rise_fx', duration: 4, loop: false, render: renderRiseFx },
 };

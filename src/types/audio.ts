@@ -7,12 +7,12 @@
 /** Built-in synthesized sounds, used as mock material. */
 export type ProceduralAudioId =
   | 'low-drone'
-  | 'moog-bass'
+  | 'analog-bass'
   | 'drum-loop'
-  | 'soft-lead'
+  | 'soft-keys'
   | 'filter-blips'
   | 'tape-chord'
-  | 'noise-sweep';
+  | 'rise-fx';
 
 export type AudioSource =
   | { kind: 'file' }
