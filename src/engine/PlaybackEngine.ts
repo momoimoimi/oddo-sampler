@@ -22,8 +22,6 @@ export type SideState = 'off' | 'playing' | 'ended';
 export interface PlaybackSnapshot {
   /** Pad that was triggered last, or null for library preview / nothing. */
   padId: string | null;
-  /** Pad whose picture is on screen. Differs from padId after an audio-only pad, which leaves the picture running. */
-  videoPadId: string | null;
   /** What is showing, e.g. "PAD 03" or "PREVIEW · drum_loop". */
   label: string | null;
   video: SideState;
@@ -36,7 +34,6 @@ export interface PlaybackSnapshot {
 
 const IDLE: PlaybackSnapshot = {
   padId: null,
-  videoPadId: null,
   label: null,
   video: 'off',
   audio: 'off',
@@ -100,26 +97,13 @@ export class PlaybackEngine {
     this.set({ ...this.snap, ...p });
   }
 
-  /**
-   * Trigger a pad. Samples are passed in already resolved (null = not assigned).
-   * A pad with sound but no picture leaves the picture that is running on screen,
-   * so a drum pad can play over the last clip.
-   */
+  /** Trigger a pad. Samples are passed in already resolved (null = not assigned). */
   triggerPad(pad: Pad, video: VideoSample | null, audio: AudioSample | null): void {
     this.audio.unlock();
+    if (CHOKE_ALL) this.stopEngines();
 
     const v = video && pad.settings.videoEnabled ? videoRequestFor(pad, video) : null;
     const a = audio && pad.settings.audioEnabled ? audioRequestFor(pad, audio) : null;
-    const keepPicture = !v && !!a && this.snap.video === 'playing' && this.snap.videoPadId !== null;
-
-    if (CHOKE_ALL) {
-      if (keepPicture) {
-        this.audio.stopAll();
-        this.audioVoice = null;
-      } else {
-        this.stopEngines();
-      }
-    }
 
     // one start event for both sides
     let audioOk = false;
@@ -129,12 +113,11 @@ export class PlaybackEngine {
 
     this.set({
       padId: pad.id,
-      videoPadId: v ? pad.id : keepPicture ? this.snap.videoPadId : null,
       label: pad.name,
-      video: v || keepPicture ? 'playing' : 'off',
+      video: v ? 'playing' : 'off',
       audio: audioOk ? 'playing' : 'off',
       seq: this.snap.seq + 1,
-      videoRange: v ? [v.trimStart, v.trimEnd] : keepPicture ? this.snap.videoRange : null,
+      videoRange: v ? [v.trimStart, v.trimEnd] : null,
       audioRange: a && audioOk ? [a.trimStart, a.trimEnd] : null,
     });
   }

@@ -68,7 +68,7 @@ src/
 - UI never touches Web Audio or `<video>` directly; it calls the engines in `src/engine/index.ts`.
 - **AudioEngine**: buffers (sample data) and voices (playback) are kept apart. A new `AudioBufferSourceNode` per trigger. Path: source → voice gain → master → analyser → out; effects go between voice gain and master later.
 - **VideoEngine**: every frame goes through one canvas, so effects can later be a canvas/WebGL pass. File videos play in hidden, muted `<video>` elements. A video sample never makes sound.
-- **PlaybackEngine**: one trigger starts both sides in the same tick; then each loops and ends on its own. One pad at a time for now (`CHOKE_ALL`), with one exception: a pad with sound but no picture (none assigned, or VIDEO off) leaves the running picture on screen, so drums can play over the last clip. Voices are already keyed by pad id for polyphony later.
+- **PlaybackEngine**: one trigger starts both sides in the same tick; then each loops and ends on its own. One pad at a time for now (`CHOKE_ALL`); voices are already keyed by pad id for polyphony later.
 - Samples are stored once and referenced by id, so reusing a clip on many pads never copies it.
 
 ## Browser notes
@@ -97,7 +97,7 @@ src/
 - The **REC** key under PLAY / STOP records the screen and the sound straight from the app into one video file, for posting on SNS. Use it instead of the phone's screen recording, which competes with the app for the audio and makes it glitch.
 - **Shape.** The `REC 4:3` / `REC 9:16` switch at the bottom-left of the screen picks the shape (remembered). 4:3 records 1280×960; 9:16 records 1080×1920 for Reels / TikTok / Shorts, and shows a small live view of the vertical picture on the right of the screen.
 - In 9:16 the picture always fills the frame (no bars). Zoom a pad has beyond FILL is kept, so close-ups stay close; the editor X / Y knobs also move the vertical crop (e.g. a landscape clip whose subject is off-centre).
-- 30 fps; the standby screen is recorded as black. Sound: the master output, 192 kbps.
+- 30 fps. While a pad plays sound without a picture, the recording shows the orange oscilloscope (like the screen, without its grid and caption); when nothing plays it is black. Sound: the master output, 192 kbps.
 - Format: MP4 where the browser can make it (Safari, recent Chrome / Edge), otherwise WebM.
 - Stopping REC also stops the performance. A TAKE panel shows the video with **SHARE / SAVE TO PHOTOS** (phones: the system share sheet, needs https) and **SAVE** (download). Close it with ✕, CLOSE / DONE, Esc or a click outside; it only asks when the take has not been saved yet. Pad keys are ignored while it is open. Takes are not stored in the project.
 

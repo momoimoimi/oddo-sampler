@@ -48,6 +48,8 @@ export class VideoEngine {
   private raf = 0;
 
   idleRenderer: IdleRenderer | null = null;
+  /** What recordings (and the 9:16 monitor) show when no picture plays. Black if null. */
+  recordIdleRenderer: IdleRenderer | null = null;
   onEnded: (() => void) | null = null;
   /** Called once with a decoded frame, for file samples that have no thumbnail yet. */
   onFrameForThumbnail: ((sampleId: string, el: HTMLVideoElement) => void) | null = null;
@@ -271,8 +273,12 @@ export class VideoEngine {
         drawFramed(g, this.low, LOW_W, LOW_H, frameFor(LOW_W, LOW_H), w, h);
       }
     } else if (recording) {
-      g.fillStyle = '#000';
-      g.fillRect(0, 0, w, h);
+      if (this.recordIdleRenderer) {
+        this.recordIdleRenderer(g, w, h, now);
+      } else {
+        g.fillStyle = '#000';
+        g.fillRect(0, 0, w, h);
+      }
     } else if (this.idleRenderer) {
       this.idleRenderer(g, w, h, now);
     }
