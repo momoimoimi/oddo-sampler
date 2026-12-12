@@ -4,7 +4,7 @@
 
 An experimental audiovisual sampler that runs in the browser. Video and audio are **separate materials**: each has its own library, and a pad points at one video and one audio independently (either may be empty). Press a pad and both start together.
 
-Version 0.2: Phase 0 (foundation) and Phase 1 (interface, mock samples, assignment), in the marble console look.
+Version 0.3: Phase 0 (foundation), Phase 1 (interface, mock samples, assignment) and Phase 2 (saving), in the marble console look.
 
 ## Look
 
@@ -84,15 +84,21 @@ src/
 | Frame rate | Browsers don't expose a file's frame rate, so imported videos store `frameRate: null`. |
 | Fonts | Loaded from Google Fonts; falls back to system fonts offline. |
 
+## Saving
+
+- **Automatic.** Every change is saved in this browser (IndexedDB) half a second later, and right away when the tab is hidden. The next visit opens where you left off. The header LED says `SAVED` / `SAVING…` / `NOT SAVED` (hover for the reason).
+- Media (videos, sounds, thumbnails) is stored once per sample; only the small project data is rewritten on each change. Media of deleted samples is removed.
+- **Per browser.** Chrome on the PC and Safari on the phone each keep their own project. Clearing site data deletes it.
+- **Project file.** `PROJECT ▾ → SAVE TO FILE` downloads one `.oddo` file with everything inside (settings, framing, imported media). `OPEN FILE` loads one and replaces the current project. Use it for backups and to move a project to another device.
+- `RELOAD DEMO KIT` asks first, since it replaces the saved project.
+
 ## Not built yet
 
-- Saving to IndexedDB (header shows `MEMORY ONLY`: a reload brings back the demo kit and drops imports)
 - Camera and microphone recording, and the transport RECORD button
 - Settings panel
-- Effects, sequencer, several pads at once, MIDI, export
+- Effects, sequencer, several pads at once, MIDI, video export
 
 ## Next steps
 
-1. **Phase 2: local saving.** IndexedDB stores for projects, video blobs, audio blobs and thumbnails; restore on load.
-2. **Phase 3: capture.** Camera video and microphone audio with `getUserMedia` + `MediaRecorder`, preview, save to the library; permission and format detection per browser.
-3. Then: several pads at once, video/audio FX, the 16-step sequencer.
+1. **Phase 3: capture.** Camera video and microphone audio with `getUserMedia` + `MediaRecorder`, preview, save to the library; permission and format detection per browser.
+2. Then: several pads at once, video/audio FX, the 16-step sequencer.
