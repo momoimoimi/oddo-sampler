@@ -40,15 +40,15 @@ export function Header() {
 
   return (
     <header className="hdr">
-      <div className="hdr__logo" aria-label="GAME SAMPLER">
-        <span className="hdr__logo-a">GAME</span>
+      <div className="hdr__logo" aria-label="ODDO SAMPLER">
+        <span className="hdr__logo-a">ODDO</span>
         <span className="hdr__logo-b">SAMPLER</span>
       </div>
 
       <label className="hdr__project">
         <span className="label">PROJECT</span>
         <input
-          className="hdr__name mono"
+          className="hdr__name"
           value={state.project.name}
           spellCheck={false}
           maxLength={40}
@@ -56,14 +56,23 @@ export function Header() {
         />
       </label>
 
-      <div className="hdr__stats mono" aria-label="library counts">
-        <span><b style={{ color: 'var(--video)' }}>V</b>{String(videos.length).padStart(2, '0')}</span>
-        <span><b style={{ color: 'var(--audio)' }}>A</b>{String(audios.length).padStart(2, '0')}</span>
-        <span><b>P</b>{String(used).padStart(2, '0')}/16</span>
+      <div className="hdr__stats" aria-label="library counts">
+        <span className="hdr__stat">
+          <span className="label">VIDEO</span>
+          <b className="hdr__lcd">{String(videos.length).padStart(2, '0')}</b>
+        </span>
+        <span className="hdr__stat">
+          <span className="label">AUDIO</span>
+          <b className="hdr__lcd">{String(audios.length).padStart(2, '0')}</b>
+        </span>
+        <span className="hdr__stat">
+          <span className="label">PADS</span>
+          <b className="hdr__lcd">{String(used).padStart(2, '0')}</b>
+        </span>
       </div>
 
       <div className="hdr__save" title="Local saving (IndexedDB) comes in the next phase. Right now everything lives in memory and is lost on reload.">
-        <span className="hdr__save-dot" />
+        <i className="led" />
         <span className="label">MEMORY ONLY</span>
       </div>
 

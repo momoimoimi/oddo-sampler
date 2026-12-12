@@ -1,58 +1,64 @@
 .ctl-slider {
   display: grid;
-  grid-template-columns: 52px 1fr 64px;
+  grid-template-columns: 54px 1fr 66px;
   align-items: center;
   gap: 8px;
 }
 .ctl-slider.is-disabled {
-  opacity: 0.35;
+  opacity: 0.4;
 }
 .ctl-slider__value {
+  padding: 1px 5px;
+  border-radius: 2px;
   font-size: var(--fs-s);
   text-align: right;
+  color: var(--lcd-ink);
+  background: var(--lcd);
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.7);
 }
 
+/* latching stone button with an LED */
 .ctl-toggle {
   display: inline-flex;
   align-items: center;
   gap: 7px;
   height: 30px;
-  padding: 0 10px 0 8px;
-  border: 1px solid var(--line-2);
+  padding: 0 10px 0 9px;
+  border: 1px solid var(--stone-dark);
   border-radius: var(--radius);
-  background: transparent;
-  font-family: var(--font-mono);
+  background: linear-gradient(var(--stone-hi), var(--stone) 70%);
+  box-shadow: var(--raised);
+  font-family: var(--font-ui);
+  font-weight: 600;
   font-size: var(--fs-s);
-  letter-spacing: 0.06em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--dim);
+  color: var(--engrave);
+  text-shadow: var(--engrave-lip);
 }
 .ctl-toggle__led {
-  width: 6px;
-  height: 6px;
-  background: var(--line-2);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #7a766f;
+  box-shadow: inset 1px 1px 1px rgba(0, 0, 0, 0.5);
 }
 .ctl-toggle.is-on {
-  color: var(--ink);
-  border-color: var(--ink);
+  color: var(--engrave-strong);
+  background: var(--stone-lo);
+  box-shadow: var(--pressed);
 }
 .ctl-toggle.is-on .ctl-toggle__led {
-  background: var(--ink);
-  box-shadow: 0 0 6px var(--ink);
-}
-.ctl-toggle--video.is-on {
-  border-color: var(--video);
+  background: #fff6c8;
+  box-shadow: 0 0 6px #fff6c8;
 }
 .ctl-toggle--video.is-on .ctl-toggle__led {
-  background: var(--video);
-  box-shadow: 0 0 6px var(--video);
-}
-.ctl-toggle--audio.is-on {
-  border-color: var(--audio);
+  background: var(--video-glow);
+  box-shadow: 0 0 6px var(--video-glow);
 }
 .ctl-toggle--audio.is-on .ctl-toggle__led {
-  background: var(--audio);
-  box-shadow: 0 0 6px var(--audio);
+  background: var(--audio-glow);
+  box-shadow: 0 0 6px var(--audio-glow);
 }
 
 .ctl-trim {
@@ -61,10 +67,11 @@
 }
 .ctl-trim__strip {
   position: relative;
-  height: 38px;
+  height: 40px;
   margin-bottom: 4px;
-  border: 1px solid var(--line-2);
-  background: var(--bg);
+  border: 2px solid var(--stone);
+  outline: 1px solid var(--stone-deep);
+  background: var(--screen);
   overflow: hidden;
 }
 .ctl-trim__strip > img,
@@ -79,7 +86,7 @@
   position: absolute;
   top: 0;
   bottom: 0;
-  background: rgba(10, 10, 11, 0.78);
+  background: rgba(10, 10, 11, 0.75);
 }
 .ctl-trim__edge {
   position: absolute;
@@ -88,10 +95,10 @@
   width: 2px;
 }
 .ctl-trim--video .ctl-trim__edge {
-  background: var(--video);
+  background: var(--video-glow);
 }
 .ctl-trim--audio .ctl-trim__edge {
-  background: var(--audio);
+  background: var(--audio-glow);
 }
 
 .thumb {
@@ -99,13 +106,12 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  image-rendering: pixelated;
 }
 .thumb--none {
   display: grid;
   place-items: center;
   font-family: var(--font-mono);
   font-size: 8px;
-  color: var(--faint);
-  background: repeating-linear-gradient(45deg, var(--panel-2) 0 4px, var(--bg) 4px 8px);
+  color: #55555c;
+  background: repeating-linear-gradient(0deg, transparent 0 2px, rgba(255, 255, 255, 0.04) 2px 3px), #111114;
 }

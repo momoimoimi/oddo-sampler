@@ -2,76 +2,99 @@
   grid-area: head;
   display: flex;
   align-items: center;
-  gap: 18px;
-  min-height: 48px;
-  padding: 0 2px;
-  border-bottom: 1px solid var(--line);
+  gap: 20px;
+  min-height: 58px;
+  padding: 6px 14px;
+  border-radius: var(--radius);
+  box-shadow: var(--sunken);
+  background: rgba(255, 255, 255, 0.08);
 }
 
+/* ODDO carved into the marble, SAMPLER as small spaced caps */
 .hdr__logo {
   display: flex;
   flex-direction: column;
-  font-family: var(--font-dot);
-  font-weight: 900;
-  line-height: 0.82;
-  letter-spacing: 0.02em;
+  align-items: center;
+  line-height: 1;
   user-select: none;
 }
 .hdr__logo-a {
-  font-size: 20px;
-  color: var(--ink);
+  font-family: var(--font-title);
+  font-weight: 900;
+  font-size: 30px;
+  letter-spacing: 0.08em;
+  color: var(--stone-lo);
+  /* carved: dark upper edge, light lower lip */
+  text-shadow: -1px -1px 0 var(--stone-dark), 1px 1px 0 var(--stone-hi), 2px 2px 0 rgba(255, 255, 255, 0.35);
 }
 .hdr__logo-b {
-  font-size: 20px;
-  color: transparent;
-  -webkit-text-stroke: 0.6px var(--ink);
+  margin-top: 1px;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 8.5px;
+  letter-spacing: 0.62em;
+  padding-left: 0.62em;
+  color: var(--engrave);
+  text-shadow: var(--engrave-lip);
 }
 
 .hdr__project {
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 3px;
   min-width: 0;
-  flex: 0 1 260px;
+  flex: 0 1 280px;
 }
 .hdr__name {
   width: 100%;
-  padding: 0;
-  border: 0;
-  border-bottom: 1px dashed transparent;
-  background: transparent;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid #000;
+  border-radius: 2px;
+  background: var(--lcd);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.7), 0 1px 0 var(--stone-hi);
+  font-family: var(--font-mono);
   font-size: var(--fs-m);
+  color: var(--lcd-ink);
+  text-shadow: 0 0 6px rgba(183, 245, 200, 0.45);
 }
-.hdr__name:hover,
 .hdr__name:focus {
   outline: none;
-  border-bottom-color: var(--line-2);
+  border-color: var(--video-glow);
 }
 
 .hdr__stats {
   display: flex;
-  gap: 12px;
-  font-size: var(--fs-s);
-  color: var(--dim);
+  gap: 10px;
 }
-.hdr__stats b {
-  margin-right: 3px;
-  font-weight: 500;
-  color: var(--ink);
+.hdr__stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+.hdr__lcd {
+  min-width: 34px;
+  padding: 2px 6px 0;
+  border: 1px solid #000;
+  border-radius: 2px;
+  background: var(--lcd);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.7), 0 1px 0 var(--stone-hi);
+  font-family: var(--font-lcd);
+  font-weight: 900;
+  font-size: 17px;
+  line-height: 22px;
+  text-align: center;
+  color: var(--lcd-ink);
+  text-shadow: 0 0 6px rgba(183, 245, 200, 0.45);
 }
 
 .hdr__save {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   margin-left: auto;
   cursor: help;
-}
-.hdr__save-dot {
-  width: 6px;
-  height: 6px;
-  background: var(--faint);
-  animation: blink 2.4s steps(2) infinite;
 }
 
 .hdr__menu {
@@ -80,11 +103,15 @@
 .hdr__dropdown {
   position: absolute;
   right: 0;
-  top: calc(100% + 4px);
+  top: calc(100% + 6px);
   z-index: 40;
-  min-width: 220px;
-  border: 1px solid var(--line-2);
-  background: var(--panel);
+  min-width: 230px;
+  padding: 4px;
+  border: 1px solid var(--stone-dark);
+  border-radius: var(--radius);
+  background-color: var(--stone);
+  background-image: var(--grain), var(--marble);
+  box-shadow: var(--raised), 0 10px 24px rgba(0, 0, 0, 0.45);
 }
 .hdr__item {
   display: flex;
@@ -92,38 +119,37 @@
   align-items: flex-start;
   gap: 2px;
   width: 100%;
-  padding: 10px 12px;
+  padding: 9px 10px;
   border: 0;
-  border-bottom: 1px solid var(--line);
+  border-radius: 2px;
   background: transparent;
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
+  font-weight: 600;
   font-size: var(--fs-s);
+  letter-spacing: 0.08em;
   text-align: left;
-}
-.hdr__item:last-child {
-  border-bottom: 0;
+  color: var(--engrave-strong);
 }
 .hdr__item:hover {
-  background: var(--panel-2);
-}
-
-@keyframes blink {
-  50% {
-    opacity: 0.2;
-  }
+  box-shadow: var(--sunken);
 }
 
 @media (max-width: 819px) {
   .hdr {
     gap: 12px;
+    min-height: 50px;
+    padding: 5px 8px;
   }
   .hdr__stats,
-  .hdr__save .label {
+  .hdr__save .label,
+  .hdr__project .label {
     display: none;
   }
-  .hdr__logo-a,
+  .hdr__logo-a {
+    font-size: 22px;
+  }
   .hdr__logo-b {
-    font-size: 16px;
+    font-size: 7px;
   }
   .hdr__project {
     flex: 1 1 auto;

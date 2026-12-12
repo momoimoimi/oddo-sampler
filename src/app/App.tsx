@@ -6,7 +6,8 @@ import { PadGrid } from '../components/PadGrid/PadGrid';
 import { Transport, type PadMode } from '../components/Transport/Transport';
 import { VideoLibrary } from '../components/VideoLibrary/VideoLibrary';
 import { VideoPreview } from '../components/VideoPreview/VideoPreview';
-import { audioEngine, playbackEngine } from '../engine';
+import { audioEngine, playbackEngine, videoEngine } from '../engine';
+import { thumbnailFromElement } from '../services/MediaImport';
 import { usePadKeys } from '../hooks/usePadKeys';
 import { createDemoProject } from '../mock/demoProject';
 import type { Project } from '../types/project';
@@ -47,6 +48,18 @@ function Instrument() {
   useEffect(() => {
     audioEngine.setMasterVolume(state.project.masterVolume);
   }, [state.project.masterVolume]);
+
+  // a clip that couldn't be thumbnailed at import gets one from its first played frame
+  useEffect(() => {
+    videoEngine.onFrameForThumbnail = (id, el) => {
+      void thumbnailFromElement(el).then((blob) => {
+        if (blob) dispatch({ type: 'update-video', id, patch: { thumbnailBlob: blob } });
+      });
+    };
+    return () => {
+      videoEngine.onFrameForThumbnail = null;
+    };
+  }, [dispatch]);
 
   const press = useCallback(
     (index: number) => {

@@ -46,6 +46,10 @@ export class VideoEngine {
 
   idleRenderer: IdleRenderer | null = null;
   onEnded: (() => void) | null = null;
+  /** Called once with a decoded frame, for file samples that have no thumbnail yet. */
+  onFrameForThumbnail: ((sampleId: string, el: HTMLVideoElement) => void) | null = null;
+  private thumbWanted = new Set<string>();
+  private parking: HTMLDivElement | null = null;
 
   constructor() {
     this.low = document.createElement('canvas');
@@ -76,7 +80,9 @@ export class VideoEngine {
 
   /** Make the hidden <video> early, so the first trigger starts fast. */
   prepare(sample: VideoSample): void {
-    if (sample.source.kind === 'file' && sample.mediaBlob) this.element(sample.id, sample.mediaBlob);
+    if (sample.source.kind !== 'file' || !sample.mediaBlob) return;
+    this.element(sample.id, sample.mediaBlob);
+    if (!sample.thumbnailBlob) this.thumbWanted.add(sample.id);
   }
 
   release(sampleId: string): void {
@@ -85,8 +91,10 @@ export class VideoEngine {
     if (el) {
       el.removeAttribute('src');
       el.load();
+      el.remove();
       this.elements.delete(sampleId);
     }
+    this.thumbWanted.delete(sampleId);
   }
 
   private element(sampleId: string, blob: Blob): HTMLVideoElement {
@@ -99,6 +107,14 @@ export class VideoEngine {
       el.setAttribute('playsinline', '');
       el.preload = 'auto';
       el.src = blobUrl(blob);
+      // iOS Safari won't play/decode media that isn't in the document
+      if (!this.parking) {
+        this.parking = document.createElement('div');
+        this.parking.className = 'media-scratch';
+        this.parking.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(this.parking);
+      }
+      this.parking.appendChild(el);
       this.elements.set(sampleId, el);
     }
     return el;
@@ -179,6 +195,11 @@ export class VideoEngine {
     if (live && this.state === 'playing') {
       if (live.el) {
         this.drawElement(g, live.el, canvas.width, canvas.height);
+        const el = live.el;
+        if (this.thumbWanted.has(live.sampleId) && el.readyState >= 2 && el.currentTime > live.trimStart + 0.15) {
+          this.thumbWanted.delete(live.sampleId);
+          this.onFrameForThumbnail?.(live.sampleId, el);
+        }
       } else if (live.source.kind === 'procedural') {
         const t = this.time() ?? live.trimStart;
         proceduralVideos[live.source.generator].draw(this.lowG, t, LOW_W, LOW_H);

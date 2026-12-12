@@ -1,19 +1,23 @@
 .pads {
   grid-area: pads;
   min-width: 0;
+  padding: 12px;
+  border-radius: var(--radius);
+  box-shadow: var(--sunken);
+  background: rgba(0, 0, 0, 0.06);
 }
 
 .pads__grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: var(--pad-gap);
-  width: min(100%, var(--pads-max, 520px));
-  margin: 0 auto;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px 8px;
 }
 
 @media (max-width: 819px) {
+  .pads {
+    padding: 6px;
+  }
   .pads__grid {
-    gap: 5px;
-    width: 100%;
+    gap: 6px 4px;
   }
 }

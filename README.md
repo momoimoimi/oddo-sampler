@@ -1,10 +1,14 @@
-# GAME SAMPLER
+# ODDO SAMPLER
 
 > Collect fragments. Rebuild reality. Play your world.
 
 An experimental audiovisual sampler that runs in the browser. Video and audio are **separate materials**: each has its own library, and a pad points at one video and one audio independently (either may be empty). Press a pad and both start together.
 
-Version 0.1: Phase 0 (foundation) and Phase 1 (interface, mock samples, assignment).
+Version 0.2: Phase 0 (foundation) and Phase 1 (interface, mock samples, assignment), in the marble console look.
+
+## Look
+
+A 90s CD-ROM style console carved from light marble: raised and sunken bevels, a thick stone bezel around the screen with an engraved name plate underneath (like a museum label), an instrument column (position dial, counter card, stone fader) and stone keys for pads. The frame does the styling, so whatever goes on screen (game footage, anime, photos, live action) reads as a framed piece. Colours and textures live in `src/styles/tokens.css`; the marble is inline SVG noise, no image files.
 
 ## Run it
 
@@ -74,6 +78,7 @@ src/
 | Pitch | Pitch is playback rate for now, so it also changes speed (tape style). Separate pitch/time needs a later DSP step. |
 | Video formats | What imports depends on the browser: MP4 (H.264) works everywhere; WebM not on older iOS; HEVC/MOV often only in Safari. Unreadable files show an error in the library. |
 | Recorded WebM | MediaRecorder WebM files often have no length in the header. Import seeks to the end to find it. |
+| Thumbnails | Imported clips get a thumbnail by waiting for a real decoded frame (black frames are skipped). If a format gives no frame at import, the first frame drawn during playback becomes the thumbnail. |
 | Frame rate | Browsers don't expose a file's frame rate, so imported videos store `frameRate: null`. |
 | Fonts | Loaded from Google Fonts; falls back to system fonts offline. |
 

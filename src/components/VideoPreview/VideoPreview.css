@@ -3,37 +3,33 @@
   min-width: 0;
 }
 
+/* thick marble bezel around the picture */
+.pv__frame {
+  width: min(100%, calc(var(--screen-max-h, 56vh) * 4 / 3 + 36px));
+  margin: 0 auto;
+  padding: 16px 16px 10px;
+  border: 1px solid var(--stone-dark);
+  border-radius: 4px;
+}
+
 .pv__screen {
   position: relative;
   aspect-ratio: 4 / 3;
-  width: min(100%, calc(var(--screen-max-h, 58vh) * 4 / 3));
-  margin: 0 auto;
-  border: 1px solid var(--line-2);
+  border: 2px solid var(--stone-dark);
   background: #000;
   overflow: hidden;
+  /* the screen sits deep in the stone */
+  box-shadow: 0 0 0 3px var(--stone-lo), 0 0 0 4px var(--stone-hi), inset 0 0 0 1px #000;
 }
-/* screen corners: small registration marks instead of rounded bezels */
-.pv__screen::before,
+/* faint curved glass highlight */
 .pv__screen::after {
   content: '';
   position: absolute;
+  inset: 0;
   z-index: 2;
-  width: 10px;
-  height: 10px;
-  border: 0 solid var(--ink);
   pointer-events: none;
-}
-.pv__screen::before {
-  top: 6px;
-  left: 6px;
-  border-top-width: 1px;
-  border-left-width: 1px;
-}
-.pv__screen::after {
-  right: 6px;
-  bottom: 10px;
-  border-right-width: 1px;
-  border-bottom-width: 1px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.07) 0%, transparent 35%),
+    radial-gradient(ellipse at 50% 50%, transparent 62%, rgba(0, 0, 0, 0.35) 100%);
 }
 
 .pv__canvas {
@@ -49,76 +45,114 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  max-width: 60%;
   font-size: var(--fs-s);
+  color: #e9e7e0;
   text-shadow: 0 0 2px #000, 0 0 6px #000;
   pointer-events: none;
 }
-.pv__hud--tl {
-  top: 12px;
-  left: 22px;
-}
 .pv__hud--tr {
-  top: 12px;
-  right: 14px;
-}
-.pv__hud--bl {
-  bottom: 14px;
-  left: 14px;
+  top: 10px;
+  right: 10px;
 }
 .pv__hud--br {
-  bottom: 14px;
-  right: 22px;
-  color: var(--dim);
-}
-
-.pv__pad {
-  font-family: var(--font-dot);
-  font-weight: 900;
-  font-size: 18px;
-  letter-spacing: 0.04em;
+  bottom: 10px;
+  right: 12px;
+  color: #b9b7b0;
 }
 .pv__state {
   padding: 1px 6px;
-  border: 1px solid var(--line-2);
-  color: var(--dim);
+  border: 1px solid rgba(255, 255, 255, 0.25);
   background: rgba(0, 0, 0, 0.5);
+  color: #9a9890;
 }
 .pv__state.is-on {
-  border-color: var(--ink);
-  color: var(--ink);
-}
-.pv__src {
-  max-width: 120px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--dim);
+  border-color: var(--video-glow);
+  color: var(--video-glow);
 }
 
 .pv__progress {
   position: absolute;
+  z-index: 3;
   left: 0;
   right: 0;
   bottom: 0;
   height: 3px;
-  background: var(--line);
+  background: rgba(255, 255, 255, 0.08);
 }
 .pv__bar {
   height: 100%;
-  background: var(--ink);
+  background: #e9e7e0;
   transform-origin: left;
   transform: scaleX(0);
 }
 
+/* ---- plate ---- */
+.pv__plate {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 6px 12px;
+  border-radius: 2px;
+  box-shadow: var(--sunken);
+  background: rgba(0, 0, 0, 0.04);
+}
+.pv__pad {
+  font-family: var(--font-title);
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+  color: var(--engrave-strong);
+  text-shadow: var(--engrave-lip);
+}
+.pv__credits {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.pv__credit {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+.pv__x {
+  font-family: var(--font-title);
+  color: var(--stone-deep);
+}
+.pv__src {
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: var(--fs-s);
+  text-shadow: var(--engrave-lip);
+}
+.pv__src--video {
+  color: var(--video);
+}
+.pv__src--audio {
+  color: var(--audio);
+}
+
 @media (max-width: 819px) {
-  .pv__screen {
-    --screen-max-h: 34svh;
+  .pv__frame {
+    --screen-max-h: 26svh;
+    padding: 8px 8px 6px;
   }
-  .pv__src {
-    max-width: 70px;
+  .pv__plate {
+    margin-top: 7px;
+    padding: 3px 8px;
   }
   .pv__pad {
-    font-size: 14px;
+    font-size: 12px;
+  }
+  .pv__src {
+    max-width: 80px;
+    font-size: 10px;
   }
 }

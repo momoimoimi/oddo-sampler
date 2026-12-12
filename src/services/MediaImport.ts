@@ -58,6 +58,69 @@ export async function makeThumbnail(draw: (c: HTMLCanvasElement) => void): Promi
   return canvasToBlob(c);
 }
 
+/** Draws the element's current frame, cropped to fill 4:3. Returns false if it came out (almost) black. */
+function drawCover(el: HTMLVideoElement, c: HTMLCanvasElement): boolean {
+  const g = c.getContext('2d', { willReadFrequently: true });
+  if (!g || !el.videoWidth) return false;
+  g.fillStyle = '#000';
+  g.fillRect(0, 0, c.width, c.height);
+  const s = Math.max(c.width / el.videoWidth, c.height / el.videoHeight);
+  const w = el.videoWidth * s;
+  const h = el.videoHeight * s;
+  g.drawImage(el, (c.width - w) / 2, (c.height - h) / 2, w, h);
+  const px = g.getImageData(0, 0, c.width, c.height).data;
+  let sum = 0;
+  for (let i = 0; i < px.length; i += 4 * 37) sum += px[i] + px[i + 1] + px[i + 2];
+  return sum / (px.length / (4 * 37)) > 24;
+}
+
+/** Thumbnail from a videoElement that is already showing a frame (used by the engine as a fallback). */
+export function thumbnailFromElement(el: HTMLVideoElement): Promise<Blob | null> {
+  const c = document.createElement('canvas');
+  c.width = 160;
+  c.height = 120;
+  drawCover(el, c);
+  return canvasToBlob(c);
+}
+
+async function frameReady(el: HTMLVideoElement): Promise<void> {
+  if (el.readyState >= 2) return;
+  await Promise.race([
+    new Promise<void>((r) => el.addEventListener('loadeddata', () => r(), { once: true })),
+    new Promise<void>((r) => el.addEventListener('canplay', () => r(), { once: true })),
+    new Promise<void>((r) => setTimeout(r, 2500)),
+  ]);
+}
+
+/**
+ * Seeking alone doesn't guarantee a decoded frame: drawing too early gives a black
+ * (or empty) picture. Wait for real frame data, and try a few spots in case the
+ * clip opens on black.
+ */
+async function grabThumbnail(el: HTMLVideoElement, duration: number): Promise<Blob | null> {
+  // iOS only decodes after play(); muted playback is always allowed
+  try {
+    await el.play();
+    el.pause();
+  } catch {
+    /* fine: desktop browsers decode without it */
+  }
+  const c = document.createElement('canvas');
+  c.width = 160;
+  c.height = 120;
+  for (const at of [0.2, 0.5, 0.05, 0.8]) {
+    const t = Math.min(duration * at, Math.max(0, duration - 0.05));
+    if (Math.abs(el.currentTime - t) > 0.01) {
+      el.currentTime = t;
+      await waitFor(el, 'seeked', 4000);
+    }
+    await frameReady(el);
+    if (drawCover(el, c)) return canvasToBlob(c);
+  }
+  // everything was dark: keep the last attempt anyway, a dark clip is still a clip
+  return el.readyState >= 2 ? canvasToBlob(c) : null;
+}
+
 export async function importVideoFile(file: File): Promise<VideoSample> {
   const el = document.createElement('video');
   el.muted = true;
@@ -70,24 +133,19 @@ export async function importVideoFile(file: File): Promise<VideoSample> {
   const width = el.videoWidth;
   const height = el.videoHeight;
 
-  // grab a frame ~10% in for the thumbnail
+  // Safari decodes frames only for elements in the page, so park it off-screen meanwhile
+  el.className = 'media-scratch';
+  document.body.appendChild(el);
   let thumbnailBlob: Blob | null = null;
   try {
-    el.currentTime = Math.min(duration * 0.1, 1);
-    await waitFor(el, 'seeked', 4000);
-    thumbnailBlob = await makeThumbnail((c) => {
-      const g = c.getContext('2d');
-      if (!g) return;
-      const s = Math.max(c.width / el.videoWidth, c.height / el.videoHeight);
-      const w = el.videoWidth * s;
-      const h = el.videoHeight * s;
-      g.drawImage(el, (c.width - w) / 2, (c.height - h) / 2, w, h);
-    });
+    thumbnailBlob = await grabThumbnail(el, duration);
   } catch {
-    // some formats (e.g. HEVC on desktop Chrome) give metadata but no frames
+    // some formats (e.g. HEVC on desktop Chrome) give metadata but no frames;
+    // the VideoEngine fills the thumbnail in later from the first frame it draws
   }
   el.removeAttribute('src');
   el.load();
+  el.remove();
 
   return {
     id: makeId('video'),

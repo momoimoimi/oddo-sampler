@@ -1,97 +1,118 @@
+/* A library: a stone module with a sunken paper list inside */
 .lib {
   display: flex;
   flex-direction: column;
   min-width: 0;
   min-height: 0;
-  border: 1px solid var(--line);
-  background: var(--panel);
+  padding: 8px;
+  border: 1px solid var(--stone-dark);
+  border-radius: 4px;
+  background-color: var(--stone);
+  background-image: var(--grain), var(--marble);
+  box-shadow: var(--raised);
 }
 .lib--video {
   --tone: var(--video);
+  --tone-glow: var(--video-glow);
 }
 .lib--audio {
   --tone: var(--audio);
+  --tone-glow: var(--audio-glow);
 }
 
 .lib__head {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 10px;
-  border-bottom: 1px solid var(--line);
+  padding: 2px 2px 8px;
 }
 .lib__mark {
-  width: 8px;
-  height: 8px;
-  background: var(--tone);
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--tone-glow);
+  box-shadow: 0 0 6px var(--tone-glow), inset -1px -1px 1px rgba(0, 0, 0, 0.3);
 }
 .lib__title {
   margin: 0;
-  font-size: var(--fs-s);
-  font-weight: 500;
+  font-family: var(--font-title);
+  font-size: 13px;
+  font-weight: 800;
   letter-spacing: 0.14em;
+  color: var(--engrave-strong);
+  text-shadow: var(--engrave-lip);
 }
 .lib__count {
+  padding: 0 5px;
+  border-radius: 2px;
   font-size: var(--fs-s);
-  color: var(--dim);
+  color: var(--engrave);
+  box-shadow: var(--sunken);
 }
 .lib__import {
   margin-left: auto;
-  height: 26px;
-  min-height: 26px;
+  height: 28px;
+  min-height: 28px;
 }
 .lib .lib__close {
   display: none;
 }
 .lib__error {
-  margin: 0;
-  padding: 6px 10px;
+  margin: 0 0 6px;
+  padding: 6px 8px;
+  border-radius: 2px;
   font-size: var(--fs-xs);
-  color: var(--audio);
-  border-bottom: 1px solid var(--line);
+  color: #fff;
+  background: var(--audio);
 }
 
 .lib__list {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  border: 1px solid var(--stone-deep);
+  border-radius: 2px;
+  background: var(--paper);
+  box-shadow: var(--sunken);
   scrollbar-width: thin;
-  scrollbar-color: var(--line-2) transparent;
+  scrollbar-color: var(--stone-lo) transparent;
 }
 .lib__empty {
+  margin: 0;
   padding: 18px 10px;
   font-family: var(--font-mono);
   font-size: var(--fs-s);
-  color: var(--faint);
+  color: var(--stone-deep);
 }
 
 /* ---- item ---- */
 .item {
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid #dcd9d2;
 }
 .item.is-active {
-  background: color-mix(in srgb, var(--tone) 6%, var(--panel));
+  background: color-mix(in srgb, var(--tone-glow) 14%, var(--paper));
 }
 .item__row {
   display: grid;
-  grid-template-columns: 56px 1fr auto;
+  grid-template-columns: 60px 1fr auto;
   align-items: center;
   gap: 10px;
-  padding: 7px 10px;
+  padding: 7px 8px;
 }
 .item__row[draggable='true'] {
   cursor: grab;
 }
 .item__media {
   position: relative;
-  width: 56px;
-  height: 42px;
-  border: 1px solid var(--line-2);
-  background: var(--bg);
+  width: 60px;
+  height: 45px;
+  border: 2px solid var(--stone);
+  outline: 1px solid var(--stone-deep);
+  background: var(--screen);
   overflow: hidden;
 }
 .item__media .wave {
-  padding: 3px;
+  padding: 4px 3px;
 }
 .item__id {
   position: absolute;
@@ -99,7 +120,7 @@
   top: 1px;
   font-family: var(--font-mono);
   font-size: 8px;
-  color: var(--ink);
+  color: #fff;
   text-shadow: 0 0 2px #000;
 }
 .item__meta {
@@ -113,11 +134,13 @@
   white-space: nowrap;
   font-family: var(--font-mono);
   font-size: var(--fs-s);
+  font-weight: 500;
+  color: var(--engrave-strong);
 }
 .item__sub {
   font-family: var(--font-mono);
   font-size: var(--fs-xs);
-  color: var(--dim);
+  color: var(--stone-deep);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -135,19 +158,24 @@
   height: 28px;
   padding: 0 7px;
 }
+.item__actions .btn--icon {
+  width: 28px;
+  padding: 0;
+}
 .item__actions .btn--assign {
-  border-color: var(--tone);
   color: var(--tone);
 }
 .item__actions .btn--assign.is-current {
   background: var(--tone);
-  color: var(--bg);
+  color: #fff;
+  text-shadow: none;
+  box-shadow: var(--pressed);
 }
 
 .item__edit {
   display: grid;
   gap: 8px;
-  padding: 4px 10px 12px 76px;
+  padding: 4px 10px 12px 78px;
 }
 .item__edit-row {
   display: flex;

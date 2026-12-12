@@ -1,177 +1,94 @@
+/* A stone key: window on top, engraved plate below. */
 .pad {
-  --pad-c: hsl(calc(var(--pad-hue) * 1deg) 92% 63%);
+  --pad-c: hsl(calc(var(--pad-hue) * 1deg) 85% 62%);
   --progress: 0;
   position: relative;
-  display: block;
-  aspect-ratio: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
   width: 100%;
-  padding: 0;
-  border: 1px solid var(--line-2);
+  padding: 5px 5px 4px;
+  border: 1px solid var(--stone-dark);
   border-radius: var(--radius);
-  background: var(--panel);
-  overflow: hidden;
+  background-color: var(--stone);
+  background-image: var(--grain), linear-gradient(var(--stone-hi), var(--stone) 60%, #c3bfb8);
+  box-shadow: var(--raised), 0 2px 0 rgba(0, 0, 0, 0.3);
   text-align: left;
   touch-action: manipulation;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
-  transition: transform var(--snap) var(--ease), border-color var(--snap);
+  transition: transform var(--snap) var(--ease), box-shadow var(--snap);
 }
-.pad:hover {
-  border-color: var(--dim);
-}
-.pad:active {
-  transform: scale(0.965);
+.pad:active,
+.pad.is-playing {
+  transform: translateY(2px);
+  box-shadow: var(--pressed), 0 0 0 rgba(0, 0, 0, 0);
+  background-image: var(--grain), linear-gradient(#bdb9b2, var(--stone-lo));
 }
 
-/* ---- media layers ---- */
-.pad__media {
-  position: absolute;
-  inset: 0;
+/* ---- the window ---- */
+.pad__window {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 3;
+  border: 1px solid var(--stone-dark);
+  background: var(--screen);
+  box-shadow: inset 0 0 0 1px #000, 0 1px 0 var(--stone-hi);
+  overflow: hidden;
 }
 .pad__thumb {
-  filter: grayscale(0.55) brightness(0.62) contrast(1.1);
+  filter: saturate(0.9) brightness(0.92);
   transition: filter 120ms;
 }
 .pad__thumb.is-muted {
-  filter: grayscale(1) brightness(0.3);
+  filter: grayscale(1) brightness(0.45);
 }
 .pad__fill {
   position: absolute;
   inset: 0;
-  background: color-mix(in srgb, var(--pad-c) 16%, var(--panel));
+  background: radial-gradient(circle at 50% 60%, color-mix(in srgb, var(--pad-c) 26%, #111) 0%, #0b0b0d 75%);
 }
 .pad__wave {
   position: absolute;
-  left: 6px;
-  right: 6px;
-  bottom: 18px;
-  height: 28%;
-  opacity: 0.9;
+  left: 6%;
+  right: 6%;
+  bottom: 6%;
+  height: 24%;
+  opacity: 0.85;
+  filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.9));
 }
 .pad--audio .pad__wave {
-  top: 26%;
-  bottom: 22px;
+  top: 18%;
+  bottom: 18%;
   height: auto;
-}
-.pad--av .pad__wave {
-  opacity: 0.75;
-  mix-blend-mode: screen;
+  filter: drop-shadow(0 0 4px var(--pad-c));
 }
 .pad__wave.is-muted {
-  opacity: 0.18;
+  opacity: 0.2;
 }
-
-/* ---- labels ---- */
-.pad__top,
-.pad__bottom {
+.pad__empty {
   position: absolute;
-  left: 6px;
-  right: 6px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  pointer-events: none;
-}
-.pad__top {
-  top: 5px;
-}
-.pad__bottom {
-  bottom: 5px;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-ui);
+  font-weight: 600;
   font-size: 9px;
-  letter-spacing: 0.08em;
-  color: var(--dim);
-}
-.pad__num {
-  font-family: var(--font-dot);
-  font-weight: 900;
-  font-size: 17px;
-  line-height: 1;
-  color: var(--pad-c);
-  text-shadow: 0 0 4px #000;
-}
-.pad__tags {
-  display: flex;
-  gap: 2px;
-}
-.pad__tags .tag {
-  min-width: 13px;
-  height: 13px;
-  font-size: 8px;
-  background: rgba(0, 0, 0, 0.55);
-}
-.pad__tags .tag.is-on {
-  background: var(--video);
-}
-.pad__tags .tag--audio.is-on {
-  background: var(--audio);
+  letter-spacing: 0.24em;
+  color: #3c3c42;
+  background: repeating-linear-gradient(0deg, transparent 0 2px, rgba(255, 255, 255, 0.025) 2px 3px);
 }
 .pad__key {
-  padding: 0 3px;
-  border: 1px solid var(--line-2);
-  background: rgba(0, 0, 0, 0.5);
-}
-
-/* ---- the four states ---- */
-.pad--empty {
-  background: repeating-linear-gradient(135deg, transparent 0 6px, #141417 6px 7px), var(--bg);
-  border-style: dashed;
-  border-color: var(--line-2);
-}
-.pad--empty .pad__num {
-  color: var(--faint);
-}
-.pad--empty .pad__kind {
-  color: var(--faint);
-}
-.pad--video {
-  border-color: color-mix(in srgb, var(--video) 35%, var(--line-2));
-}
-.pad--audio {
-  border-color: color-mix(in srgb, var(--audio) 35%, var(--line-2));
-}
-.pad--av {
-  border-color: color-mix(in srgb, var(--pad-c) 45%, var(--line-2));
-}
-
-/* ---- selection: corner brackets ---- */
-.pad.is-selected {
-  border-color: var(--ink);
-  border-style: solid;
-}
-.pad.is-selected::before,
-.pad.is-selected::after {
-  content: '';
   position: absolute;
-  z-index: 3;
-  width: 9px;
-  height: 9px;
-  border: 0 solid var(--ink);
-  pointer-events: none;
-}
-.pad.is-selected::before {
-  top: -1px;
-  left: -1px;
-  border-top-width: 3px;
-  border-left-width: 3px;
-}
-.pad.is-selected::after {
-  right: -1px;
-  bottom: -1px;
-  border-right-width: 3px;
-  border-bottom-width: 3px;
-}
-
-/* ---- playing ---- */
-.pad.is-playing {
-  border-color: var(--pad-c);
-  box-shadow: 0 0 0 1px var(--pad-c), 0 0 18px -2px var(--pad-c);
-}
-.pad.is-playing .pad__thumb {
-  filter: none;
-}
-.pad.is-playing .pad__fill {
-  background: color-mix(in srgb, var(--pad-c) 34%, var(--panel));
+  top: 3px;
+  right: 3px;
+  padding: 0 3px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  line-height: 13px;
+  color: rgba(255, 255, 255, 0.7);
+  background: rgba(0, 0, 0, 0.55);
 }
 .pad__progress {
   position: absolute;
@@ -180,44 +97,141 @@
   bottom: 0;
   height: 3px;
   background: var(--pad-c);
+  box-shadow: 0 0 6px var(--pad-c);
   transform-origin: left;
   transform: scaleX(var(--progress));
 }
 .pad__flash {
   position: absolute;
   inset: 0;
-  z-index: 4;
-  background: var(--pad-c);
-  mix-blend-mode: screen;
+  background: #fff;
+  mix-blend-mode: overlay;
   pointer-events: none;
-  animation: pad-flash 260ms steps(4) forwards;
+  animation: pad-flash 240ms steps(3) forwards;
 }
 @keyframes pad-flash {
   from {
-    opacity: 0.85;
+    opacity: 0.9;
   }
   to {
     opacity: 0;
   }
 }
 
-/* ---- drag & drop target ---- */
+/* ---- the engraved plate ---- */
+.pad__plate {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+.pad__num {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  font-family: var(--font-title);
+  font-weight: 700;
+  font-size: 10px;
+  color: var(--engrave-strong);
+  text-shadow: var(--engrave-lip);
+  box-shadow: var(--sunken);
+}
+.pad__names {
+  display: grid;
+  min-width: 0;
+  line-height: 1.15;
+}
+.pad__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 10.5px;
+  color: var(--engrave-strong);
+  text-shadow: var(--engrave-lip);
+}
+/* ▶ = picture, ♪ = sound, in their signal colours */
+.pad__name::before {
+  content: '▶ ';
+  font-size: 8px;
+  color: var(--video);
+}
+.pad__name--audio::before {
+  content: '♪ ';
+  font-size: 10px;
+  color: var(--audio);
+}
+.pad__name.is-none {
+  color: var(--stone-lo);
+}
+.pad__name.is-none::before {
+  color: var(--stone-lo);
+}
+.pad__leds {
+  display: grid;
+  gap: 3px;
+}
+
+/* ---- states ---- */
+.pad--empty .pad__num {
+  color: var(--stone-lo);
+}
+.pad.is-selected {
+  outline: 2px solid var(--engrave-strong);
+  outline-offset: 2px;
+}
+.pad.is-playing .pad__window {
+  border-color: var(--pad-c);
+  box-shadow: 0 0 0 1px var(--pad-c), 0 0 12px -2px var(--pad-c);
+}
+.pad.is-playing .pad__num {
+  color: #fff;
+  background: var(--engrave-strong);
+  text-shadow: none;
+}
 .pad.is-drop {
-  border-color: var(--ink);
-  border-style: solid;
-  outline: 2px solid var(--ink);
+  outline: 3px dashed var(--engrave-strong);
   outline-offset: 2px;
 }
 
 @media (max-width: 819px) {
-  .pad__num {
-    font-size: 14px;
+  .pad {
+    gap: 3px;
+    padding: 3px 3px 3px;
   }
   .pad__key,
-  .pad__tags .tag {
+  .pad__leds {
     display: none;
   }
-  .pad__bottom {
+  .pad__window {
+    aspect-ratio: 16 / 11;
+  }
+  .pad__plate {
+    grid-template-columns: auto 1fr;
+    gap: 3px;
+  }
+  .pad__num {
+    width: 15px;
+    height: 15px;
     font-size: 8px;
+  }
+  .pad__name {
+    font-size: 8.5px;
+  }
+  .pad__name::before {
+    content: '';
+  }
+  .pad__name--audio {
+    display: none;
+  }
+  .pad--audio .pad__name--audio {
+    display: block;
+  }
+  .pad--audio .pad__name:first-child {
+    display: none;
   }
 }

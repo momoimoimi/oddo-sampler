@@ -35,7 +35,7 @@ function makeIdleRenderer(getCaption: () => string): IdleRenderer {
 
     const playingAudio = playbackEngine.getSnapshot().audio === 'playing';
     if (playingAudio && audioEngine.readScope(scope)) {
-      g.strokeStyle = '#ff5631';
+      g.strokeStyle = '#ff8a4c';
       g.lineWidth = 3;
       g.beginPath();
       const step = scope.length / w;
@@ -109,25 +109,36 @@ export function VideoPreview() {
 
   return (
     <section className="pv" aria-label="Visual preview">
-      <div className={`pv__screen ${isPlaying ? 'is-playing' : ''}`}>
-        <canvas ref={canvasRef} className="pv__canvas" />
-        <div className="pv__hud pv__hud--tl mono">
+      <div className="pv__frame stone">
+        <div className={`pv__screen ${isPlaying ? 'is-playing' : ''}`}>
+          <canvas ref={canvasRef} className="pv__canvas" />
+          <div className="pv__hud pv__hud--tr mono">
+            <span className={`pv__state ${isPlaying ? 'is-on' : ''}`}>{isPlaying ? '▶ PLAY' : '■ STOP'}</span>
+          </div>
+          <div className="pv__hud pv__hud--br mono">
+            <span ref={timeRef} />
+          </div>
+          <div className="pv__progress">
+            <div ref={barRef} className="pv__bar" />
+          </div>
+        </div>
+
+        {/* the museum plate under the picture */}
+        <div className="pv__plate">
           <span className="pv__pad">{isPlaying ? snap.label : selected.name}</span>
-        </div>
-        <div className="pv__hud pv__hud--tr mono">
-          <span className={`pv__state ${isPlaying ? 'is-on' : ''}`}>{isPlaying ? '▶ PLAY' : '■ STOP'}</span>
-        </div>
-        <div className="pv__hud pv__hud--bl mono">
-          <span className={`tag tag--video ${snap.video === 'playing' ? 'is-on' : ''}`}>V</span>
-          <span className="pv__src">{videoName ?? '—'}</span>
-          <span className={`tag tag--audio ${snap.audio === 'playing' ? 'is-on' : ''}`}>A</span>
-          <span className="pv__src">{audioName ?? (snap.audio === 'playing' ? snap.label : '—')}</span>
-        </div>
-        <div className="pv__hud pv__hud--br mono">
-          <span ref={timeRef} />
-        </div>
-        <div className="pv__progress">
-          <div ref={barRef} className="pv__bar" />
+          <span className="pv__credits">
+            <span className="pv__credit">
+              <i className={`led led--video ${snap.video === 'playing' ? 'is-on' : ''}`} />
+              <span className="pv__src pv__src--video">{videoName ?? '—'}</span>
+            </span>
+            <span className="pv__x">×</span>
+            <span className="pv__credit">
+              <i className={`led led--audio ${snap.audio === 'playing' ? 'is-on' : ''}`} />
+              <span className="pv__src pv__src--audio">
+                {audioName ?? (snap.audio === 'playing' ? snap.label?.replace('PREVIEW · ', '') : '—')}
+              </span>
+            </span>
+          </span>
         </div>
       </div>
     </section>

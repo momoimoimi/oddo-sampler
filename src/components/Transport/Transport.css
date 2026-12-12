@@ -1,133 +1,212 @@
+/* Desktop: a slim instrument column beside the screen */
 .tp {
   grid-area: transport;
   display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px 18px;
-  padding: 8px 0;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+  padding: 14px 12px;
+  border: 1px solid var(--stone-dark);
+  border-radius: 4px;
 }
 
-.tp__group {
-  display: flex;
-  gap: 4px;
-}
-.tp__btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  height: 36px;
-  padding: 0 12px;
-  border: 1px solid var(--line-2);
-  border-radius: var(--radius);
-  background: var(--panel);
-  font-family: var(--font-mono);
-  font-size: var(--fs-s);
-  letter-spacing: 0.08em;
-}
-.tp__btn svg {
-  width: 10px;
-  height: 10px;
-}
-.tp__btn:hover {
-  border-color: var(--ink);
-}
-.tp__btn:active {
-  background: var(--ink);
-  color: var(--bg);
-}
-.tp__btn.is-on {
-  border-color: var(--ink);
-}
-.tp__btn.is-on svg {
-  color: var(--video);
-}
-
-.tp__active {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.tp__active-cells {
+.tp__keys {
   display: grid;
-  grid-template-columns: repeat(8, 5px);
-  gap: 2px;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
 }
-.tp__active-cells i {
-  width: 5px;
-  height: 5px;
-  background: var(--line-2);
+.tp__key {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 52px;
+  border: 1px solid var(--stone-dark);
+  border-radius: var(--radius);
+  background: linear-gradient(var(--stone-hi), var(--stone) 70%);
+  box-shadow: var(--raised), 0 2px 0 rgba(0, 0, 0, 0.3);
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  color: var(--engrave-strong);
+  text-shadow: var(--engrave-lip);
 }
-.tp__active-cells i.is-last {
-  background: var(--dim);
+.tp__key svg {
+  width: 13px;
+  height: 13px;
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.7));
 }
-.tp__active-cells i.is-on {
-  background: var(--ink);
-  box-shadow: 0 0 4px var(--ink);
+.tp__key:active,
+.tp__key.is-on {
+  transform: translateY(2px);
+  background: var(--stone-lo);
+  box-shadow: var(--pressed);
 }
-.tp__active-num {
-  font-family: var(--font-dot);
-  font-weight: 900;
-  font-size: 22px;
-  line-height: 1;
-  min-width: 2ch;
+.tp__key.is-on svg {
+  color: var(--video);
+  filter: drop-shadow(0 0 4px var(--video-glow));
 }
 
+/* ---- dial ---- */
+.tp__dial {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  margin: 0;
+}
+.tp__dial svg {
+  width: 100%;
+  max-width: 104px;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.3));
+}
+.tp__dial-rim {
+  fill: var(--stone-lo);
+  stroke: var(--stone-dark);
+  stroke-width: 1;
+}
+.tp__dial-face {
+  fill: #e4ecf4;
+  stroke: var(--stone-hi);
+  stroke-width: 2;
+}
+.tp__dial-tick {
+  fill: #5a6a80;
+}
+.tp__dial-hand {
+  stroke: var(--engrave-strong);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+.tp__dial-hand.is-on {
+  stroke: var(--audio);
+}
+.tp__dial-cap {
+  fill: var(--engrave-strong);
+}
+
+/* ---- counter card ---- */
+.tp__card {
+  display: grid;
+  justify-items: center;
+  border: 1px solid var(--stone-dark);
+  border-radius: 2px;
+  background: var(--paper);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.2), inset 0 -2px 0 rgba(0, 0, 0, 0.06);
+  overflow: hidden;
+}
+.tp__card-top {
+  align-self: stretch;
+  padding: 2px 0;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 9px;
+  letter-spacing: 0.3em;
+  text-align: center;
+  color: #fff;
+  background: var(--engrave-strong);
+}
+.tp__card-num {
+  font-family: var(--font-title);
+  font-weight: 900;
+  font-size: 34px;
+  line-height: 1.1;
+  color: var(--engrave-strong);
+}
+.tp__card-time {
+  padding-bottom: 4px;
+  font-size: var(--fs-s);
+  color: var(--engrave);
+}
+
+/* ---- master ---- */
 .tp__vol {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto;
   align-items: center;
-  gap: 8px;
-  flex: 1 1 140px;
-  max-width: 260px;
+  gap: 4px 6px;
+}
+.tp__vol .label {
+  grid-column: 1 / -1;
 }
 .tp__vol-num {
   font-size: var(--fs-s);
-  color: var(--dim);
+  color: var(--engrave);
 }
 
+/* ---- PLAY / EDIT switch ---- */
 .tp__mode {
-  display: flex;
-  margin-left: auto;
-  border: 1px solid var(--line-2);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 3px;
   border-radius: var(--radius);
+  box-shadow: var(--sunken);
 }
 .tp__mode button {
-  height: 34px;
-  padding: 0 12px;
+  height: 28px;
   border: 0;
+  border-radius: 2px;
   background: transparent;
-  font-family: var(--font-mono);
-  font-size: var(--fs-s);
-  letter-spacing: 0.08em;
-  color: var(--dim);
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--engrave);
+  text-shadow: var(--engrave-lip);
 }
 .tp__mode button.is-on {
-  background: var(--ink);
-  color: var(--bg);
+  background: linear-gradient(var(--stone-hi), var(--stone));
+  box-shadow: var(--raised), 0 1px 0 rgba(0, 0, 0, 0.3);
+  color: var(--engrave-strong);
 }
 
+/* Phone: one compact row under the screen */
 @media (max-width: 819px) {
   .tp {
-    gap: 8px 10px;
-    padding: 6px 0;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
   }
-  .tp__btn span {
+  .tp__keys {
+    grid-template-columns: 40px 40px;
+    gap: 4px;
+  }
+  .tp__key {
+    height: 40px;
+  }
+  .tp__key span {
     display: none;
   }
-  .tp__btn {
-    width: 40px;
-    justify-content: center;
-    padding: 0;
+  .tp__dial {
+    display: none;
   }
-  .tp__active .label,
-  .tp__active-cells {
+  .tp__card {
+    min-width: 46px;
+  }
+  .tp__card-top {
+    font-size: 7px;
+    padding: 1px 0;
+  }
+  .tp__card-num {
+    font-size: 18px;
+  }
+  .tp__card-time {
     display: none;
   }
   .tp__vol {
-    flex: 1 1 80px;
+    flex: 1;
+    grid-template-columns: 1fr;
   }
-  .tp__vol .label {
+  .tp__vol .label,
+  .tp__vol-num {
     display: none;
+  }
+  .tp__mode {
+    grid-template-columns: auto auto;
+  }
+  .tp__mode button {
+    padding: 0 8px;
   }
 }

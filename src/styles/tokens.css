@@ -1,39 +1,58 @@
 :root {
-  /* surfaces: near-black to graphite */
-  --bg: #0a0a0b;
-  --panel: #101012;
-  --panel-2: #161619;
-  --line: #232328;
-  --line-2: #34343b;
+  /* ---- the room the instrument sits in ---- */
+  --room: #29242a;
+  --room-2: #1e1a1f;
 
-  /* ink: off-white down to faint */
-  --ink: #ecebe4;
-  --dim: #8d8c86;
-  --faint: #55554f;
+  /* ---- stone chassis (light marble greys) ---- */
+  --stone: #cdcac4;
+  --stone-hi: #efeeea;
+  --stone-lo: #9d9993;
+  --stone-deep: #6d6964;
+  --stone-dark: #4b4844;
+  --paper: #f2f0eb;
 
-  /* signal colours: video and audio always keep their own colour */
-  --video: #c4ff3a;
-  --audio: #ff5631;
-  --video-ink: #10140a;
-  --audio-ink: #170806;
+  /* engraved text: dark letters with a light lip underneath */
+  --engrave: #55524d;
+  --engrave-strong: #36332f;
+  --engrave-lip: 0 1px 0 rgba(255, 255, 255, 0.75);
 
-  /* type */
+  /* ---- screens / LCD wells ---- */
+  --screen: #0a0a0c;
+  --lcd: #1b2320;
+  --lcd-ink: #b7f5c8;
+
+  /* ---- signal colours: video and audio keep their own colour everywhere ---- */
+  --video: #16955a;
+  --video-glow: #57ff9f;
+  --audio: #d9481f;
+  --audio-glow: #ff8a4c;
+
+  /* ---- bevels: raised and sunken, light from top-left ---- */
+  --raised: inset 1px 1px 0 var(--stone-hi), inset -1px -1px 0 var(--stone-deep), inset 2px 2px 0 rgba(255, 255, 255, 0.45),
+    inset -2px -2px 0 rgba(0, 0, 0, 0.16);
+  --sunken: inset 1px 1px 0 var(--stone-deep), inset -1px -1px 0 var(--stone-hi), inset 2px 2px 4px rgba(0, 0, 0, 0.32);
+  --pressed: inset 1px 1px 0 var(--stone-deep), inset -1px -1px 0 var(--stone-hi), inset 3px 3px 6px rgba(0, 0, 0, 0.35);
+  --drop: 0 2px 0 rgba(0, 0, 0, 0.25), 0 6px 14px -6px rgba(0, 0, 0, 0.45);
+
+  /* ---- textures (inline SVG noise: soft marble clouds + fine grain) ---- */
+  --marble: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.006 0.022' numOctaves='5' seed='8'/%3E%3CfeColorMatrix values='0 0 0 0 0.25 0 0 0 0 0.24 0 0 0 0 0.23 0 0 0 -2.2 1.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)' opacity='0.5'/%3E%3C/svg%3E");
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.18'/%3E%3C/svg%3E");
+
+  /* ---- type ---- */
+  --font-title: 'Cinzel', 'Trajan Pro', Georgia, serif;
   --font-ui: 'IBM Plex Sans Condensed', 'Arial Narrow', system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
-  --font-dot: 'Doto', var(--font-mono);
+  --font-lcd: 'Doto', var(--font-mono);
 
   --fs-xs: 10px;
   --fs-s: 11px;
   --fs-m: 13px;
-  --fs-l: 16px;
 
-  /* space */
-  --u: 4px;
-  --gap: 10px;
-  --pad-gap: 6px;
-  --radius: 2px;
+  /* ---- space ---- */
+  --gap: 12px;
+  --radius: 3px;
 
-  /* motion */
+  /* ---- motion ---- */
   --snap: 70ms;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 

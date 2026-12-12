@@ -23,8 +23,10 @@ interface Props {
   onDropSample: (index: number, kind: 'video' | 'audio', id: string) => void;
 }
 
-const KIND_LABEL = { av: 'V+A', video: 'V', audio: 'A', empty: 'EMPTY' } as const;
-
+/**
+ * A stone key: an inset window (thumbnail and/or waveform) over an engraved
+ * name plate, so you can always read what's on it.
+ */
 export const Pad = memo(
   forwardRef<HTMLButtonElement, Props>(function Pad(
     { pad, index, video, audio, keyLabel, selected, playing, flash, onPress, onDropSample },
@@ -33,6 +35,7 @@ export const Pad = memo(
     const kind = padKind(pad);
     const vOn = !!video && pad.settings.videoEnabled;
     const aOn = !!audio && pad.settings.audioEnabled;
+    const num = String(index + 1).padStart(2, '0');
 
     const down = (e: PointerEvent<HTMLButtonElement>) => {
       if (e.button !== 0) return;
@@ -71,32 +74,31 @@ export const Pad = memo(
         onDragLeave={leave}
         onDrop={drop}
       >
-        <span className="pad__media">
+        <span className="pad__window">
           {video && <VideoThumb sample={video} className={`pad__thumb ${vOn ? '' : 'is-muted'}`} />}
           {!video && audio && <span className="pad__fill" />}
-        </span>
-
-        {audio && (
-          <span className={`pad__wave ${aOn ? '' : 'is-muted'}`}>
-            <SampleWaveform peaks={audio.waveformData} bars={28} color={video ? 'var(--ink)' : 'var(--pad-c)'} />
-          </span>
-        )}
-
-        <span className="pad__top">
-          <span className="pad__num mono">{String(index + 1).padStart(2, '0')}</span>
-          <span className="pad__tags">
-            <span className={`tag tag--video ${vOn ? 'is-on' : ''}`}>V</span>
-            <span className={`tag tag--audio ${aOn ? 'is-on' : ''}`}>A</span>
-          </span>
-        </span>
-
-        <span className="pad__bottom mono">
-          <span className="pad__kind">{KIND_LABEL[kind]}</span>
+          {audio && (
+            <span className={`pad__wave ${aOn ? '' : 'is-muted'}`}>
+              <SampleWaveform peaks={audio.waveformData} bars={24} color={video ? '#fff' : 'var(--pad-c)'} />
+            </span>
+          )}
+          {kind === 'empty' && <span className="pad__empty">EMPTY</span>}
           <span className="pad__key">{keyLabel.toUpperCase()}</span>
+          <span className="pad__progress" />
+          {flash > 0 && <span key={flash} className="pad__flash" />}
         </span>
 
-        <span className="pad__progress" />
-        {flash > 0 && <span key={flash} className="pad__flash" />}
+        <span className="pad__plate">
+          <span className="pad__num">{num}</span>
+          <span className="pad__names">
+            <span className={`pad__name ${video ? '' : 'is-none'}`}>{video?.name ?? '—'}</span>
+            <span className={`pad__name pad__name--audio ${audio ? '' : 'is-none'}`}>{audio?.name ?? '—'}</span>
+          </span>
+          <span className="pad__leds" aria-hidden="true">
+            <i className={`led led--video ${vOn ? 'is-on' : ''}`} />
+            <i className={`led led--audio ${aOn ? 'is-on' : ''}`} />
+          </span>
+        </span>
       </button>
     );
   }),
