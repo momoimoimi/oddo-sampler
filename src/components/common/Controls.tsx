@@ -1,6 +1,7 @@
 import { useRef, type CSSProperties, type PointerEvent, type ReactNode } from 'react';
 import { blobUrl, clamp, formatSec } from '../../lib/util';
-import { fillZoom, frameGeometry, MAX_ZOOM, SCREEN_ASPECT, type VideoFrame } from '../../types/pad';
+import { fillZoom, frameForAspect, frameGeometry, MAX_ZOOM, SCREEN_ASPECT, VERTICAL_ASPECT, type VideoFrame } from '../../types/pad';
+import { useRecFormat } from '../../services/Recorder';
 import { sampleSize, type VideoSample } from '../../types/video';
 import './Controls.css';
 
@@ -130,6 +131,11 @@ export function FrameControl({ sample, frame, onChange }: FrameProps) {
   const fill = fillZoom(srcW, srcH);
   const canPanX = geo.sw < srcW - 0.5;
   const canPanY = geo.sh < srcH - 0.5;
+  // in 9:16 recording, sides that the vertical crop cuts can be moved too
+  const shape = useRecFormat();
+  const vGeo = frameGeometry(srcW, srcH, frameForAspect(srcW, srcH, frame, VERTICAL_ASPECT), VERTICAL_ASPECT, 1);
+  const sliderX = canPanX || (shape === '9:16' && vGeo.sw < srcW - 0.5);
+  const sliderY = canPanY || (shape === '9:16' && vGeo.sh < srcH - 0.5);
   const drag = useRef<{ x: number; y: number } | null>(null);
   const set = (p: Partial<VideoFrame>) => {
     const f = { ...frame, ...p };
@@ -205,7 +211,7 @@ export function FrameControl({ sample, frame, onChange }: FrameProps) {
           step={0.01}
           value={frame.x}
           resetTo={0}
-          disabled={!canPanX}
+          disabled={!sliderX}
           accent="var(--video)"
           format={(v) => (v === 0 ? 'CENTER' : v < 0 ? `L ${Math.round(-v * 100)}` : `R ${Math.round(v * 100)}`)}
           onChange={(x) => set({ x })}
@@ -217,7 +223,7 @@ export function FrameControl({ sample, frame, onChange }: FrameProps) {
           step={0.01}
           value={frame.y}
           resetTo={0}
-          disabled={!canPanY}
+          disabled={!sliderY}
           accent="var(--video)"
           format={(v) => (v === 0 ? 'CENTER' : v < 0 ? `UP ${Math.round(-v * 100)}` : `DN ${Math.round(v * 100)}`)}
           onChange={(y) => set({ y })}

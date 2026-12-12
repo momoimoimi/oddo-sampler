@@ -95,7 +95,9 @@ src/
 ## Recording a performance (REC)
 
 - The **REC** key under PLAY / STOP records the screen and the sound straight from the app into one video file, for posting on SNS. Use it instead of the phone's screen recording, which competes with the app for the audio and makes it glitch.
-- Picture: the screen at 1280×960 (2× the preview), 30 fps; the standby screen is recorded as black. Sound: the master output, 192 kbps.
+- **Shape.** The `REC 4:3` / `REC 9:16` switch at the bottom-left of the screen picks the shape (remembered). 4:3 records 1280×960; 9:16 records 1080×1920 for Reels / TikTok / Shorts, and shows a small live view of the vertical picture on the right of the screen.
+- In 9:16 the picture always fills the frame (no bars). Zoom a pad has beyond FILL is kept, so close-ups stay close; the editor X / Y knobs also move the vertical crop (e.g. a landscape clip whose subject is off-centre).
+- 30 fps; the standby screen is recorded as black. Sound: the master output, 192 kbps.
 - Format: MP4 where the browser can make it (Safari, recent Chrome / Edge), otherwise WebM.
 - Stopping REC also stops the performance. A TAKE panel shows the video with **SHARE / SAVE TO PHOTOS** (phones: the system share sheet, needs https) and **SAVE** (download). Close it with ✕, CLOSE / DONE, Esc or a click outside; it only asks when the take has not been saved yet. Pad keys are ignored while it is open. Takes are not stored in the project.
 
@@ -103,7 +105,7 @@ src/
 
 - Camera and microphone recording into the libraries
 - Settings panel
-- Effects, sequencer, several pads at once, MIDI, vertical (9:16) recording
+- Effects, sequencer, several pads at once, MIDI, FIT (bars) option for vertical recording
 
 ## Next steps
 

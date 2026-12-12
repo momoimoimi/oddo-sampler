@@ -7,6 +7,7 @@ import { useFraming } from '../../hooks/useFraming';
 import { fillZoom } from '../../types/pad';
 import { sampleSize } from '../../types/video';
 import { formatTime } from '../../lib/util';
+import { RecShape } from '../Recorder/Recorder';
 import './VideoPreview.css';
 
 const scope = new Float32Array(1024);
@@ -128,6 +129,7 @@ export function VideoPreview() {
           title={framingPad ? 'Drag to move · wheel / pinch to zoom · double-click to reset' : undefined}
         >
           <canvas ref={canvasRef} className="pv__canvas" />
+          <RecShape />
           {framingPad && (
             <div className="pv__hud pv__hud--tl mono">
               <span className={`pv__zoom ${zoom > 1.001 ? 'is-on' : ''}`}>

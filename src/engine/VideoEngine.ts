@@ -1,5 +1,5 @@
 import type { VideoSample, VideoSource } from '../types/video';
-import { frameGeometry, type VideoFrame } from '../types/pad';
+import { frameForAspect, frameGeometry, SCREEN_ASPECT, type VideoFrame } from '../types/pad';
 import { LOW_H, LOW_W, proceduralVideos } from '../mock/proceduralVideo';
 import { blobUrl } from '../lib/util';
 
@@ -55,6 +55,7 @@ export class VideoEngine {
   private parking: HTMLDivElement | null = null;
   /** Extra canvas for recording: the same picture at a higher resolution, no standby screen. */
   private rec: { canvas: HTMLCanvasElement; g: CanvasRenderingContext2D } | null = null;
+  private monitor: { canvas: HTMLCanvasElement; g: CanvasRenderingContext2D } | null = null;
 
   constructor() {
     this.low = document.createElement('canvas');
@@ -131,12 +132,13 @@ export class VideoEngine {
 
   /**
    * Starts drawing every frame onto a recording canvas too, and returns its stream.
-   * scale 2 = 1280×960, so SNS compression has detail to work with.
+   * Any size: 1280×960 (4:3) or 1080×1920 (9:16). Other shapes than the screen
+   * are filled with `frameForAspect`.
    */
-  startCapture(fps = 30, scale = 2): MediaStream {
+  startCapture(width: number, height: number, fps = 30): MediaStream {
     const canvas = document.createElement('canvas');
-    canvas.width = PREVIEW_W * scale;
-    canvas.height = PREVIEW_H * scale;
+    canvas.width = width;
+    canvas.height = height;
     const g = canvas.getContext('2d')!;
     g.fillStyle = '#000';
     g.fillRect(0, 0, canvas.width, canvas.height);
@@ -149,6 +151,11 @@ export class VideoEngine {
   stopCapture(): void {
     this.rec?.canvas.remove();
     this.rec = null;
+  }
+
+  /** A small live view of another shape (the 9:16 recording monitor). Null to stop. */
+  setMonitor(canvas: HTMLCanvasElement | null): void {
+    this.monitor = canvas ? { canvas, g: canvas.getContext('2d')! } : null;
   }
 
   play(req: VideoPlayRequest): void {
@@ -243,17 +250,25 @@ export class VideoEngine {
 
     this.paint(g, canvas.width, canvas.height, now, false);
     if (this.rec) this.paint(this.rec.g, this.rec.canvas.width, this.rec.canvas.height, now, true);
+    if (this.monitor) this.paint(this.monitor.g, this.monitor.canvas.width, this.monitor.canvas.height, now, true);
   }
 
-  /** Draws the current picture on a canvas. Recordings get black instead of the standby screen. */
+  /**
+   * Draws the current picture on a canvas. Targets shaped like the screen use the
+   * pad's framing as is; other shapes are filled (see frameForAspect).
+   * Recordings get black instead of the standby screen.
+   */
   private paint(g: CanvasRenderingContext2D, w: number, h: number, now: number, recording: boolean): void {
     const live = this.current;
     if (live && this.state === 'playing') {
+      const screenShaped = Math.abs(w / h - SCREEN_ASPECT) < 0.01;
+      const frameFor = (sw: number, sh: number) =>
+        screenShaped ? live.frame : frameForAspect(sw, sh, live.frame, w / h);
       if (live.el) {
-        this.drawElement(g, live.el, w, h, live.frame);
+        if (live.el.videoWidth) this.drawElement(g, live.el, w, h, frameFor(live.el.videoWidth, live.el.videoHeight));
       } else if (live.source.kind === 'procedural') {
         g.imageSmoothingEnabled = false;
-        drawFramed(g, this.low, LOW_W, LOW_H, live.frame, w, h);
+        drawFramed(g, this.low, LOW_W, LOW_H, frameFor(LOW_W, LOW_H), w, h);
       }
     } else if (recording) {
       g.fillStyle = '#000';

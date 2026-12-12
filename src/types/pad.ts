@@ -126,3 +126,18 @@ export function createEmptyPads(): Pad[] {
     };
   });
 }
+
+/** Vertical (phone / SNS) shape, used by recording and its monitor. */
+export const VERTICAL_ASPECT = 9 / 16;
+
+/**
+ * The framing to use on a target of another shape (e.g. a 9:16 recording).
+ * It always fills the target (no bars), and any zoom the pad has beyond "fill"
+ * on the 4:3 screen is kept, so a close-up stays a close-up. Pan carries over.
+ */
+export function frameForAspect(srcW: number, srcH: number, f: VideoFrame, aspect: number): VideoFrame {
+  const fillScreen = fillZoom(srcW, srcH, SCREEN_ASPECT, 1);
+  const fillTarget = fillZoom(srcW, srcH, aspect, 1);
+  const extra = Math.max(1, f.zoom / fillScreen);
+  return { zoom: fillTarget * extra, x: f.x, y: f.y };
+}

@@ -118,3 +118,86 @@
   align-self: center;
   color: var(--video);
 }
+
+/* REC shape switch, bottom-left of the screen */
+.pv__hud--bl {
+  left: 8px;
+  bottom: 12px;
+}
+.rec-shape {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(0, 0, 0, 0.6);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: #c9c7c0;
+  cursor: pointer;
+}
+.rec-shape:hover:not(:disabled) {
+  border-color: #ff6a5a;
+  color: #fff;
+}
+.rec-shape:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.rec-shape__icon {
+  display: inline-block;
+  width: 11px;
+  height: 8px;
+  border: 1.5px solid currentColor;
+}
+.rec-shape.is-tall .rec-shape__icon {
+  width: 7px;
+  height: 11px;
+}
+.rec-shape.is-tall {
+  border-color: #ff6a5a;
+  color: #ffd2cc;
+}
+
+/* 9:16 monitor: what the vertical recording will look like */
+.rec-mon {
+  position: absolute;
+  right: 8px;
+  top: 30px;
+  bottom: 30px;
+  aspect-ratio: 9 / 16;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow: 0 0 0 1px #000, 0 4px 14px rgba(0, 0, 0, 0.6);
+  background: #000;
+  pointer-events: none;
+}
+.rec-mon canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.rec-mon.is-rec {
+  border-color: #ff4a3a;
+}
+.rec-mon__label {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 3px;
+  text-align: center;
+  font-size: 9px;
+  color: rgba(255, 255, 255, 0.75);
+  text-shadow: 0 1px 2px #000;
+}
+.rec-mon.is-rec .rec-mon__label {
+  color: #ff6a5a;
+}
+
+/* vertical takes: keep the preview on screen */
+.take__screen.is-tall video {
+  aspect-ratio: 9 / 16;
+  width: auto;
+  height: min(58svh, 520px);
+  margin: 0 auto;
+}

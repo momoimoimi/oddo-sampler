@@ -8,10 +8,13 @@ import {
   recorderState,
   shareTake,
   startRecording,
+  setRecFormat,
   stopRecording,
+  useRecFormat,
   useRecorder,
   type Take,
 } from '../../services/Recorder';
+import { videoEngine } from '../../engine';
 import './Recorder.css';
 
 /** REC key for the transport: starts / stops recording the screen and the sound. */
@@ -111,13 +114,13 @@ function TakeView({ take, note, setNote }: { take: Take; note: string | null; se
         <div className="take__head">
           <h2 className="take__title">TAKE</h2>
           <span className="take__meta mono">
-            {formatTime(take.seconds).slice(0, 5)} · {kind} · {mb} MB · 1280×960
+            {formatTime(take.seconds).slice(0, 5)} · {kind} · {mb} MB · {take.width}×{take.height}
           </span>
           <button type="button" className="btn btn--icon take__x" onClick={close} aria-label="Close" title="Close (Esc)">
             ✕
           </button>
         </div>
-        <div className="take__screen">
+        <div className={`take__screen ${take.height > take.width ? "is-tall" : ""}`}>
           <video src={take.url} controls playsInline loop />
         </div>
         {kind === 'WEBM' && (
@@ -148,5 +151,50 @@ function TakeView({ take, note, setNote }: { take: Take; note: string | null; se
         <p className="take__hint label">Takes are not kept in the project: save one before closing.</p>
       </div>
     </div>
+  );
+}
+
+/**
+ * On the screen: the REC shape switch (4:3 / 9:16), and in 9:16 a small live
+ * view of exactly what will be recorded.
+ */
+export function RecShape() {
+  const shape = useRecFormat();
+  const rec = useRecorder();
+  const recording = rec.state === 'recording';
+  const monRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const c = monRef.current;
+    if (shape !== '9:16' || !c) return;
+    c.width = 180;
+    c.height = 320;
+    videoEngine.setMonitor(c);
+    return () => videoEngine.setMonitor(null);
+  }, [shape]);
+
+  return (
+    <>
+      <div className="pv__hud pv__hud--bl mono">
+        <button
+          type="button"
+          className={`rec-shape ${shape === '9:16' ? 'is-tall' : ''}`}
+          disabled={recording}
+          onPointerDown={(e) => e.stopPropagation()}
+          onDoubleClick={(e) => e.stopPropagation()}
+          onClick={() => setRecFormat(shape === '4:3' ? '9:16' : '4:3')}
+          title={recording ? 'Shape is fixed while recording' : 'Shape of the REC video: 4:3 or 9:16 (vertical, for Reels / TikTok)'}
+        >
+          <i className="rec-shape__icon" aria-hidden="true" />
+          REC {shape}
+        </button>
+      </div>
+      {shape === '9:16' && (
+        <div className={`rec-mon ${recording ? 'is-rec' : ''}`} aria-hidden="true">
+          <canvas ref={monRef} />
+          <span className="rec-mon__label mono">{recording ? '● REC' : '9:16'}</span>
+        </div>
+      )}
+    </>
   );
 }

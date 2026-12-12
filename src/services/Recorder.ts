@@ -13,8 +13,51 @@ export interface Take {
   fileName: string;
   mime: string;
   seconds: number;
+  width: number;
+  height: number;
   /** Downloaded or shared at least once, so closing the panel loses nothing. */
   saved: boolean;
+}
+
+/* ---------------- shape of the recording ---------------- */
+
+export type RecFormat = '4:3' | '9:16';
+
+/** Output size per shape. 9:16 is the usual size for Reels / TikTok / Shorts. */
+export const REC_SIZE: Record<RecFormat, [number, number]> = {
+  '4:3': [1280, 960],
+  '9:16': [1080, 1920],
+};
+
+const FORMAT_KEY = 'oddo.recFormat';
+let format: RecFormat = (() => {
+  try {
+    return localStorage.getItem(FORMAT_KEY) === '9:16' ? '9:16' : '4:3';
+  } catch {
+    return '4:3';
+  }
+})();
+const formatListeners = new Set<() => void>();
+
+export function setRecFormat(f: RecFormat): void {
+  if (status.state === 'recording') return;
+  format = f;
+  try {
+    localStorage.setItem(FORMAT_KEY, f);
+  } catch {
+    /* private mode: just not remembered */
+  }
+  formatListeners.forEach((l) => l());
+}
+
+export function useRecFormat(): RecFormat {
+  return useSyncExternalStore(
+    (l) => {
+      formatListeners.add(l);
+      return () => formatListeners.delete(l);
+    },
+    () => format,
+  );
 }
 
 export type RecState =
@@ -81,13 +124,14 @@ export function startRecording(): void {
   }
   try {
     audioEngine.unlock();
-    const video = videoEngine.startCapture(30, 2);
+    const [width, height] = REC_SIZE[format];
+    const video = videoEngine.startCapture(width, height, 30);
     const audio = audioEngine.startRecordStream();
     tracks = [...video.getVideoTracks(), ...audio.getAudioTracks()];
     const mime = pickFormat();
     const rec = new MediaRecorder(new MediaStream(tracks), {
       ...(mime ? { mimeType: mime } : {}),
-      videoBitsPerSecond: 8_000_000,
+      videoBitsPerSecond: width * height > 1.5e6 ? 10_000_000 : 8_000_000,
       audioBitsPerSecond: 192_000,
     });
     const chunks: Blob[] = [];
@@ -112,6 +156,8 @@ export function startRecording(): void {
           fileName: `oddo_${stamp()}.${ext}`,
           mime: type,
           seconds: (performance.now() - startedAt) / 1000,
+          width,
+          height,
           saved: false,
         },
       });
