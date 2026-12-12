@@ -92,11 +92,18 @@ src/
 - **Project file.** `PROJECT ▾ → SAVE TO FILE` downloads one `.oddo` file with everything inside (settings, framing, imported media). `OPEN FILE` loads one and replaces the current project. Use it for backups and to move a project to another device.
 - `RELOAD DEMO KIT` asks first, since it replaces the saved project.
 
+## Recording a performance (REC)
+
+- The **REC** key under PLAY / STOP records the screen and the sound straight from the app into one video file, for posting on SNS. Use it instead of the phone's screen recording, which competes with the app for the audio and makes it glitch.
+- Picture: the screen at 1280×960 (2× the preview), 30 fps; the standby screen is recorded as black. Sound: the master output, 192 kbps.
+- Format: MP4 where the browser can make it (Safari, recent Chrome / Edge), otherwise WebM.
+- When you stop, a TAKE panel shows the video with **SHARE / SAVE TO PHOTOS** (phones: the system share sheet), **DOWNLOAD** and **DELETE**. Takes are not stored in the project.
+
 ## Not built yet
 
-- Camera and microphone recording, and the transport RECORD button
+- Camera and microphone recording into the libraries
 - Settings panel
-- Effects, sequencer, several pads at once, MIDI, video export
+- Effects, sequencer, several pads at once, MIDI, vertical (9:16) recording
 
 ## Next steps
 

@@ -53,6 +53,8 @@ export class VideoEngine {
   onFrameForThumbnail: ((sampleId: string, el: HTMLVideoElement) => void) | null = null;
   private thumbWanted = new Set<string>();
   private parking: HTMLDivElement | null = null;
+  /** Extra canvas for recording: the same picture at a higher resolution, no standby screen. */
+  private rec: { canvas: HTMLCanvasElement; g: CanvasRenderingContext2D } | null = null;
 
   constructor() {
     this.low = document.createElement('canvas');
@@ -111,16 +113,42 @@ export class VideoEngine {
       el.preload = 'auto';
       el.src = blobUrl(blob);
       // iOS Safari won't play/decode media that isn't in the document
-      if (!this.parking) {
-        this.parking = document.createElement('div');
-        this.parking.className = 'media-scratch';
-        this.parking.setAttribute('aria-hidden', 'true');
-        document.body.appendChild(this.parking);
-      }
-      this.parking.appendChild(el);
+      this.park(el);
       this.elements.set(sampleId, el);
     }
     return el;
+  }
+
+  private park(node: HTMLElement): void {
+    if (!this.parking) {
+      this.parking = document.createElement('div');
+      this.parking.className = 'media-scratch';
+      this.parking.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(this.parking);
+    }
+    this.parking.appendChild(node);
+  }
+
+  /**
+   * Starts drawing every frame onto a recording canvas too, and returns its stream.
+   * scale 2 = 1280×960, so SNS compression has detail to work with.
+   */
+  startCapture(fps = 30, scale = 2): MediaStream {
+    const canvas = document.createElement('canvas');
+    canvas.width = PREVIEW_W * scale;
+    canvas.height = PREVIEW_H * scale;
+    const g = canvas.getContext('2d')!;
+    g.fillStyle = '#000';
+    g.fillRect(0, 0, canvas.width, canvas.height);
+    // some browsers only stream canvases that are in the document
+    this.park(canvas);
+    this.rec = { canvas, g };
+    return canvas.captureStream(fps);
+  }
+
+  stopCapture(): void {
+    this.rec?.canvas.remove();
+    this.rec = null;
   }
 
   play(req: VideoPlayRequest): void {
@@ -202,7 +230,6 @@ export class VideoEngine {
     const live = this.current;
     if (live && this.state === 'playing') {
       if (live.el) {
-        this.drawElement(g, live.el, canvas.width, canvas.height, live.frame);
         const el = live.el;
         if (this.thumbWanted.has(live.sampleId) && el.readyState >= 2 && el.currentTime > live.trimStart + 0.15) {
           this.thumbWanted.delete(live.sampleId);
@@ -211,11 +238,28 @@ export class VideoEngine {
       } else if (live.source.kind === 'procedural') {
         const t = this.time() ?? live.trimStart;
         proceduralVideos[live.source.generator].draw(this.lowG, t, LOW_W, LOW_H);
-        g.imageSmoothingEnabled = false;
-        drawFramed(g, this.low, LOW_W, LOW_H, live.frame, canvas.width, canvas.height);
       }
+    }
+
+    this.paint(g, canvas.width, canvas.height, now, false);
+    if (this.rec) this.paint(this.rec.g, this.rec.canvas.width, this.rec.canvas.height, now, true);
+  }
+
+  /** Draws the current picture on a canvas. Recordings get black instead of the standby screen. */
+  private paint(g: CanvasRenderingContext2D, w: number, h: number, now: number, recording: boolean): void {
+    const live = this.current;
+    if (live && this.state === 'playing') {
+      if (live.el) {
+        this.drawElement(g, live.el, w, h, live.frame);
+      } else if (live.source.kind === 'procedural') {
+        g.imageSmoothingEnabled = false;
+        drawFramed(g, this.low, LOW_W, LOW_H, live.frame, w, h);
+      }
+    } else if (recording) {
+      g.fillStyle = '#000';
+      g.fillRect(0, 0, w, h);
     } else if (this.idleRenderer) {
-      this.idleRenderer(g, canvas.width, canvas.height, now);
+      this.idleRenderer(g, w, h, now);
     }
   }
 

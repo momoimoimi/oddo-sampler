@@ -3,6 +3,7 @@ import { useStore } from '../../app/store';
 import { playbackEngine } from '../../engine';
 import { useFrame, usePlayback } from '../../hooks/usePlayback';
 import { formatTime } from '../../lib/util';
+import { RecKey } from '../Recorder/Recorder';
 import './Transport.css';
 
 export type PadMode = 'play' | 'edit';
@@ -53,6 +54,7 @@ export function Transport({ mode, onMode, onPlay }: Props) {
           <svg viewBox="0 0 10 10" aria-hidden="true"><rect x="2" y="2" width="6" height="6" fill="currentColor" /></svg>
           <span>STOP</span>
         </button>
+        <RecKey />
       </div>
 
       {/* position dial: one turn = one pass through the clip */}

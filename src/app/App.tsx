@@ -4,6 +4,7 @@ import { Header } from '../components/Header/Header';
 import { PadEditor } from '../components/PadEditor/PadEditor';
 import { PadGrid } from '../components/PadGrid/PadGrid';
 import { Transport, type PadMode } from '../components/Transport/Transport';
+import { TakePanel } from '../components/Recorder/Recorder';
 import { VideoLibrary } from '../components/VideoLibrary/VideoLibrary';
 import { VideoPreview } from '../components/VideoPreview/VideoPreview';
 import { audioEngine, playbackEngine, videoEngine } from '../engine';
@@ -132,6 +133,7 @@ function Instrument() {
           EDIT PAD
         </button>
       </nav>
+      <TakePanel />
     </div>
   );
 }

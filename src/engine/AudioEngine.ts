@@ -166,6 +166,28 @@ export class AudioEngine {
     return Math.min(v.req.trimEnd, v.req.trimStart + played);
   }
 
+  private recDest: MediaStreamAudioDestinationNode | null = null;
+
+  /** A stream of everything that comes out of the master (for recording). */
+  startRecordStream(): MediaStream {
+    const ctx = this.context();
+    this.stopRecordStream();
+    // a fresh one each time: the recorder stops its tracks when it's done
+    this.recDest = ctx.createMediaStreamDestination();
+    this.analyser!.connect(this.recDest);
+    return this.recDest.stream;
+  }
+
+  stopRecordStream(): void {
+    if (!this.recDest || !this.analyser) return;
+    try {
+      this.analyser.disconnect(this.recDest);
+    } catch {
+      /* wasn't connected */
+    }
+    this.recDest = null;
+  }
+
   /** Fills `out` with the current output waveform (-1..1). Returns false before audio has started. */
   readScope(out: Float32Array<ArrayBuffer>): boolean {
     if (!this.analyser) return false;
