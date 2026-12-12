@@ -40,3 +40,8 @@ export interface VideoSample {
   loop: boolean;
   createdAt: number;
 }
+
+/** A sample's picture size, with a 4:3 fallback when unknown. */
+export function sampleSize(sample: VideoSample): [number, number] {
+  return sample.width > 0 && sample.height > 0 ? [sample.width, sample.height] : [4, 3];
+}

@@ -30,13 +30,50 @@ export function padFrame(s: PadSettings): VideoFrame {
   return { zoom: s.videoZoom, x: s.videoPanX, y: s.videoPanY };
 }
 
+/** The screen's shape. Framing always crops to this. */
+export const SCREEN_ASPECT = 4 / 3;
+
+export interface FrameGeometry {
+  /** Visible part of the source, in source pixels. */
+  sx: number;
+  sy: number;
+  sw: number;
+  sh: number;
+  /** Where it lands on the target, in target pixels (centred; bars around it if it doesn't fill). */
+  dx: number;
+  dy: number;
+  dw: number;
+  dh: number;
+  /** Target pixels per source pixel. */
+  scale: number;
+}
+
 /**
- * The visible part of a picture for a framing, as fractions of the full picture.
- * Shared by the engine (drawing), the editor (crop box) and the pad thumbnail.
+ * How a framing maps a source picture onto a target (screen, pad window).
+ *
+ * zoom 1 = the whole picture fits (bars where shapes differ). Zooming in grows the
+ * picture on the *target's* shape, so a tall phone video fills the 4:3 screen once
+ * zoom reaches `fillZoom`, and the side bars are gone. Pan x / y (-1..1) slides the
+ * visible window inside the picture, only along a side that is cropped.
+ * Shared by the engine (drawing), the editor (crop box) and pad thumbnails.
  */
-export function frameRect(f: VideoFrame): { left: number; top: number; size: number } {
-  const size = 1 / f.zoom;
-  return { left: ((1 - size) / 2) * (1 + f.x), top: ((1 - size) / 2) * (1 + f.y), size };
+export function frameGeometry(srcW: number, srcH: number, f: VideoFrame, W: number, H: number): FrameGeometry {
+  const scale = Math.min(W / srcW, H / srcH) * f.zoom;
+  const sw = Math.min(srcW, W / scale);
+  const sh = Math.min(srcH, H / scale);
+  const sx = ((srcW - sw) / 2) * (1 + f.x);
+  const sy = ((srcH - sh) / 2) * (1 + f.y);
+  const dw = sw * scale;
+  const dh = sh * scale;
+  return { sx, sy, sw, sh, dx: (W - dw) / 2, dy: (H - dh) / 2, dw, dh, scale };
+}
+
+/** Zoom at which a picture exactly fills the target (no bars). 1 when the shapes match. */
+export function fillZoom(srcW: number, srcH: number, W = SCREEN_ASPECT, H = 1): number {
+  if (!srcW || !srcH) return 1;
+  const fit = Math.min(W / srcW, H / srcH);
+  const cover = Math.max(W / srcW, H / srcH);
+  return cover / fit;
 }
 
 /**

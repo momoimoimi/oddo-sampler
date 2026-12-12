@@ -34,7 +34,7 @@ To try it on a phone on the same Wi-Fi, run `npm run dev:lan` and open the `Netw
 ## How to play
 
 - **Pads**: tap or click to play. Keyboard: `1 2 3 4 / Q W E R / A S D F / Z X C V` (same shape as the grid). `Space` or `Esc` stops.
-- **Framing (zoom)**: while a pad's video is on screen, drag on the screen to move, wheel or pinch to zoom (up to ×8), double-click / double-tap for the whole picture. The pad editor has the same as ZOOM / X / Y knobs and a small window with the crop box (drag the box). Framing belongs to the pad, so one clip can be wide on one pad and a close-up on another.
+- **Framing (zoom)**: while a pad's video is on screen, drag on the screen to move, wheel or pinch to zoom (up to ×8), double-click / double-tap for the whole picture. Zoom crops to the 4:3 screen, so a tall phone video (or a very wide one) loses its black bars once zoomed far enough: **FILL** (on the screen and in the editor) jumps straight there. The pad editor has the same as ZOOM / X / Y knobs and a small window with the crop box (drag the box). Framing belongs to the pad, so one clip can be wide on one pad and a close-up on another.
 - **PLAY / EDIT** switch (transport): in EDIT, pads only get selected (no sound); on a phone this opens the pad editor.
 - **Assign**: in a library, `→NN` puts that sample on the selected pad (`✓NN` takes it off again). On desktop you can also drag a library item onto any pad. In the pad editor, `SELECT VIDEO` / `SELECT AUDIO` open a picker.
 - **Import**: `+ IMPORT` in each library reads local files. Nothing is uploaded.

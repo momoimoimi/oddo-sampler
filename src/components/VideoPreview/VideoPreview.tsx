@@ -4,6 +4,8 @@ import { audioEngine, playbackEngine, videoEngine } from '../../engine';
 import type { IdleRenderer } from '../../engine/VideoEngine';
 import { useFrame, usePlayback } from '../../hooks/usePlayback';
 import { useFraming } from '../../hooks/useFraming';
+import { fillZoom } from '../../types/pad';
+import { sampleSize } from '../../types/video';
 import { formatTime } from '../../lib/util';
 import './VideoPreview.css';
 
@@ -73,8 +75,11 @@ export function VideoPreview() {
 
   // framing works on the pad whose picture is on screen right now
   const framingPad = pad && snap.video === 'playing' ? pad : null;
-  useFraming(screenRef, framingPad, dispatch);
+  const framingVideo = framingPad ? padVideo(framingPad) : null;
+  const framingSize: [number, number] = framingVideo ? sampleSize(framingVideo) : [4, 3];
+  useFraming(screenRef, framingPad, framingSize, dispatch);
   const zoom = framingPad?.settings.videoZoom ?? 1;
+  const fill = fillZoom(framingSize[0], framingSize[1]);
 
   // caption for the standby screen; a ref so the canvas loop always reads the latest
   const captionRef = useRef('');
@@ -128,6 +133,20 @@ export function VideoPreview() {
               <span className={`pv__zoom ${zoom > 1.001 ? 'is-on' : ''}`}>
                 {zoom > 1.001 ? `ZOOM ×${zoom.toFixed(1)}` : 'DRAG · PINCH · WHEEL'}
               </span>
+              {fill > 1.01 && Math.abs(zoom - fill) > 0.01 && (
+                <button
+                  type="button"
+                  className="pv__fill"
+                  title="Zoom just enough to fill the screen (no black bars)"
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onDoubleClick={(e) => e.stopPropagation()}
+                  onClick={() =>
+                    dispatch({ type: 'pad-settings', padId: framingPad.id, patch: { videoZoom: fill } })
+                  }
+                >
+                  FILL
+                </button>
+              )}
             </div>
           )}
           <div className="pv__hud pv__hud--tr mono">

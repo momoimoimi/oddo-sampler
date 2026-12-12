@@ -119,18 +119,29 @@
 /* ---- framing ---- */
 .ctl-frame {
   display: grid;
-  grid-template-columns: 120px 1fr;
+  grid-template-columns: 128px 1fr;
   gap: 10px;
   align-items: start;
 }
+/* a fixed square well; the picture sits in it in its own shape */
+.ctl-frame__well {
+  display: grid;
+  place-items: center;
+  width: 128px;
+  height: 128px;
+  border-radius: 2px;
+  background: var(--stone-dark);
+  box-shadow: var(--sunken);
+}
 .ctl-frame__view {
   position: relative;
-  aspect-ratio: 4 / 3;
-  border: 2px solid var(--stone);
-  outline: 1px solid var(--stone-deep);
   background: var(--screen);
+  outline: 1px solid #000;
   overflow: hidden;
   touch-action: none;
+}
+.ctl-frame__view .thumb--whole {
+  object-fit: fill;
 }
 .ctl-frame__view.is-zoomed {
   cursor: grab;
@@ -138,7 +149,7 @@
 .ctl-frame__box {
   position: absolute;
   border: 1px solid #fff6c8;
-  box-shadow: 0 0 0 999px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 0 0 999px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(0, 0, 0, 0.6);
   background: transparent;
   pointer-events: none;
 }
@@ -147,15 +158,14 @@
   gap: 2px;
   min-width: 0;
 }
-.ctl-frame__knobs .btn {
-  justify-self: start;
+.ctl-frame__btns {
+  display: flex;
+  gap: 4px;
   margin-top: 4px;
 }
 @media (max-width: 819px) {
   .ctl-frame {
     grid-template-columns: 1fr;
-  }
-  .ctl-frame__view {
-    width: 60%;
+    justify-items: start;
   }
 }

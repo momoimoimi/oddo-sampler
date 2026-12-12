@@ -58,16 +58,25 @@ export async function makeThumbnail(draw: (c: HTMLCanvasElement) => void): Promi
   return canvasToBlob(c);
 }
 
-/** Draws the element's current frame, cropped to fill 4:3. Returns false if it came out (almost) black. */
-function drawCover(el: HTMLVideoElement, c: HTMLCanvasElement): boolean {
+/**
+ * A canvas with the video's own shape (long side 200px). Thumbnails keep the
+ * whole picture, so framing can be shown on them; pads crop it with CSS.
+ */
+function thumbCanvas(el: HTMLVideoElement): HTMLCanvasElement {
+  const c = document.createElement('canvas');
+  const long = 200;
+  const w = el.videoWidth || 4;
+  const h = el.videoHeight || 3;
+  c.width = Math.max(1, Math.round(w >= h ? long : (long * w) / h));
+  c.height = Math.max(1, Math.round(w >= h ? (long * h) / w : long));
+  return c;
+}
+
+/** Draws the element's current frame, whole. Returns false if it came out (almost) black. */
+function drawWhole(el: HTMLVideoElement, c: HTMLCanvasElement): boolean {
   const g = c.getContext('2d', { willReadFrequently: true });
   if (!g || !el.videoWidth) return false;
-  g.fillStyle = '#000';
-  g.fillRect(0, 0, c.width, c.height);
-  const s = Math.max(c.width / el.videoWidth, c.height / el.videoHeight);
-  const w = el.videoWidth * s;
-  const h = el.videoHeight * s;
-  g.drawImage(el, (c.width - w) / 2, (c.height - h) / 2, w, h);
+  g.drawImage(el, 0, 0, c.width, c.height);
   const px = g.getImageData(0, 0, c.width, c.height).data;
   let sum = 0;
   for (let i = 0; i < px.length; i += 4 * 37) sum += px[i] + px[i + 1] + px[i + 2];
@@ -76,10 +85,8 @@ function drawCover(el: HTMLVideoElement, c: HTMLCanvasElement): boolean {
 
 /** Thumbnail from a videoElement that is already showing a frame (used by the engine as a fallback). */
 export function thumbnailFromElement(el: HTMLVideoElement): Promise<Blob | null> {
-  const c = document.createElement('canvas');
-  c.width = 160;
-  c.height = 120;
-  drawCover(el, c);
+  const c = thumbCanvas(el);
+  drawWhole(el, c);
   return canvasToBlob(c);
 }
 
@@ -105,9 +112,7 @@ async function grabThumbnail(el: HTMLVideoElement, duration: number): Promise<Bl
   } catch {
     /* fine: desktop browsers decode without it */
   }
-  const c = document.createElement('canvas');
-  c.width = 160;
-  c.height = 120;
+  const c = thumbCanvas(el);
   for (const at of [0.2, 0.5, 0.05, 0.8]) {
     const t = Math.min(duration * at, Math.max(0, duration - 0.05));
     if (Math.abs(el.currentTime - t) > 0.01) {
@@ -115,7 +120,7 @@ async function grabThumbnail(el: HTMLVideoElement, duration: number): Promise<Bl
       await waitFor(el, 'seeked', 4000);
     }
     await frameReady(el);
-    if (drawCover(el, c)) return canvasToBlob(c);
+    if (drawWhole(el, c)) return canvasToBlob(c);
   }
   // everything was dark: keep the last attempt anyway, a dark clip is still a clip
   return el.readyState >= 2 ? canvasToBlob(c) : null;

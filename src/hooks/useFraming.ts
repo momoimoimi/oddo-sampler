@@ -2,16 +2,22 @@ import { useEffect, useRef, type RefObject } from 'react';
 import type { Dispatch } from 'react';
 import type { Action } from '../app/store';
 import { clamp } from '../lib/util';
-import { MAX_ZOOM, padFrame, type Pad, type VideoFrame } from '../types/pad';
+import { frameGeometry, MAX_ZOOM, padFrame, SCREEN_ASPECT, type Pad, type VideoFrame } from '../types/pad';
 
 /**
  * Direct framing on the screen for the pad that is showing:
  * drag = pan, wheel / pinch = zoom, double-click / double-tap = whole picture.
  * Writes go into the pad's settings (batched to one per animation frame).
  */
-export function useFraming(el: RefObject<HTMLElement | null>, pad: Pad | null, dispatch: Dispatch<Action>): void {
-  const live = useRef({ pad, dispatch });
-  live.current = { pad, dispatch };
+export function useFraming(
+  el: RefObject<HTMLElement | null>,
+  pad: Pad | null,
+  /** Picture size of the clip on screen (any units, only the shape matters). */
+  size: [number, number],
+  dispatch: Dispatch<Action>,
+): void {
+  const live = useRef({ pad, dispatch, size });
+  live.current = { pad, dispatch, size };
 
   useEffect(() => {
     const node = el.current;
@@ -48,18 +54,24 @@ export function useFraming(el: RefObject<HTMLElement | null>, pad: Pad | null, d
       });
     };
 
-    /** Move the picture by (dx, dy) screen pixels. */
+    /** Move the picture by (dx, dy) screen pixels, so it follows the finger exactly. */
     const pan = (f: VideoFrame, dx: number, dy: number): VideoFrame => {
-      if (f.zoom <= 1.001) return f;
+      const [srcW, srcH] = live.current.size;
       const r = node.getBoundingClientRect();
+      const W = 400;
+      const H = W / SCREEN_ASPECT;
+      const g = frameGeometry(srcW, srcH, f, W, H);
+      const freeX = srcW - g.sw;
+      const freeY = srcH - g.sh;
       return {
         ...f,
-        x: f.x - (2 * dx) / (r.width * (f.zoom - 1)),
-        y: f.y - (2 * dy) / (r.height * (f.zoom - 1)),
+        x: freeX > 0.01 ? f.x - (2 * ((dx * W) / r.width / g.scale)) / freeX : f.x,
+        y: freeY > 0.01 ? f.y - (2 * ((dy * H) / r.height / g.scale)) / freeY : f.y,
       };
     };
 
-    const reset = () => {
+    const reset = (e?: Event) => {
+      if (e && onButton(e)) return;
       if (live.current.pad) commit({ zoom: 1, x: 0, y: 0 });
     };
 
@@ -70,8 +82,10 @@ export function useFraming(el: RefObject<HTMLElement | null>, pad: Pad | null, d
       commit({ ...f, zoom: f.zoom * Math.exp(-e.deltaY * 0.0015) });
     };
 
+    const onButton = (e: Event) => e.target instanceof Element && !!e.target.closest('button');
+
     const onDown = (e: PointerEvent) => {
-      if (!live.current.pad) return;
+      if (!live.current.pad || onButton(e)) return;
       // double tap on touch (dblclick doesn't fire reliably on phones)
       if (e.pointerType !== 'mouse') {
         const now = performance.now();

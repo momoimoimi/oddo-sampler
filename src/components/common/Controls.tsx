@@ -1,7 +1,7 @@
 import { useRef, type CSSProperties, type PointerEvent, type ReactNode } from 'react';
 import { blobUrl, clamp, formatSec } from '../../lib/util';
-import { frameRect, MAX_ZOOM, type VideoFrame } from '../../types/pad';
-import type { VideoSample } from '../../types/video';
+import { fillZoom, frameGeometry, MAX_ZOOM, SCREEN_ASPECT, type VideoFrame } from '../../types/pad';
+import { sampleSize, type VideoSample } from '../../types/video';
 import './Controls.css';
 
 interface SliderProps {
@@ -117,31 +117,41 @@ interface FrameProps {
   onChange: (f: VideoFrame) => void;
 }
 
+const VIEW_MAX = 120;
+
 /**
- * Framing (zoom + position). The small window shows the whole picture with the
- * part that will be on screen boxed; drag the box to move it.
+ * Framing (zoom + position). The small window shows the whole picture in its own
+ * shape, with the part that will be on screen boxed; drag the box to move it.
+ * FILL zooms a tall (or very wide) clip just enough to fill the 4:3 screen.
  */
 export function FrameControl({ sample, frame, onChange }: FrameProps) {
-  const r = frameRect(frame);
+  const [srcW, srcH] = sampleSize(sample);
+  const geo = frameGeometry(srcW, srcH, frame, SCREEN_ASPECT, 1);
+  const fill = fillZoom(srcW, srcH);
+  const canPanX = geo.sw < srcW - 0.5;
+  const canPanY = geo.sh < srcH - 0.5;
   const drag = useRef<{ x: number; y: number } | null>(null);
-  const zoomed = frame.zoom > 1.001;
   const set = (p: Partial<VideoFrame>) => {
     const f = { ...frame, ...p };
     onChange({ zoom: clamp(f.zoom, 1, MAX_ZOOM), x: clamp(f.x, -1, 1), y: clamp(f.y, -1, 1) });
   };
 
+  const viewW = srcW >= srcH ? VIEW_MAX : (VIEW_MAX * srcW) / srcH;
+  const viewH = srcW >= srcH ? (VIEW_MAX * srcH) / srcW : VIEW_MAX;
+
   const onDown = (e: PointerEvent<HTMLDivElement>) => {
-    if (!zoomed) return;
+    if (!canPanX && !canPanY) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     drag.current = { x: e.clientX, y: e.clientY };
   };
   const onMove = (e: PointerEvent<HTMLDivElement>) => {
     if (!drag.current) return;
     const box = e.currentTarget.getBoundingClientRect();
-    const free = 1 - r.size;
+    const dxSrc = ((e.clientX - drag.current.x) / box.width) * srcW;
+    const dySrc = ((e.clientY - drag.current.y) / box.height) * srcH;
     set({
-      x: frame.x + (2 * (e.clientX - drag.current.x)) / (box.width * free),
-      y: frame.y + (2 * (e.clientY - drag.current.y)) / (box.height * free),
+      x: canPanX ? frame.x + (2 * dxSrc) / (srcW - geo.sw) : frame.x,
+      y: canPanY ? frame.y + (2 * dySrc) / (srcH - geo.sh) : frame.y,
     });
     drag.current = { x: e.clientX, y: e.clientY };
   };
@@ -149,21 +159,32 @@ export function FrameControl({ sample, frame, onChange }: FrameProps) {
     drag.current = null;
   };
 
+  const isFill = Math.abs(frame.zoom - fill) < 0.01;
+  const isWhole = frame.zoom <= 1.001 && frame.x === 0 && frame.y === 0;
+
   return (
     <div className="ctl-frame">
-      <div
-        className={`ctl-frame__view ${zoomed ? 'is-zoomed' : ''}`}
-        onPointerDown={onDown}
-        onPointerMove={onMove}
-        onPointerUp={onUp}
-        onPointerCancel={onUp}
-        onDoubleClick={() => set({ zoom: 1, x: 0, y: 0 })}
-      >
-        <VideoThumb sample={sample} />
+      <div className="ctl-frame__well">
         <div
-          className="ctl-frame__box"
-          style={{ left: `${r.left * 100}%`, top: `${r.top * 100}%`, width: `${r.size * 100}%`, height: `${r.size * 100}%` }}
-        />
+          className={`ctl-frame__view ${canPanX || canPanY ? 'is-zoomed' : ''}`}
+          style={{ width: viewW, height: viewH }}
+          onPointerDown={onDown}
+          onPointerMove={onMove}
+          onPointerUp={onUp}
+          onPointerCancel={onUp}
+          onDoubleClick={() => set({ zoom: 1, x: 0, y: 0 })}
+        >
+          <VideoThumb sample={sample} className="thumb--whole" />
+          <div
+            className="ctl-frame__box"
+            style={{
+              left: `${(geo.sx / srcW) * 100}%`,
+              top: `${(geo.sy / srcH) * 100}%`,
+              width: `${(geo.sw / srcW) * 100}%`,
+              height: `${(geo.sh / srcH) * 100}%`,
+            }}
+          />
+        </div>
       </div>
       <div className="ctl-frame__knobs">
         <Slider
@@ -184,7 +205,7 @@ export function FrameControl({ sample, frame, onChange }: FrameProps) {
           step={0.01}
           value={frame.x}
           resetTo={0}
-          disabled={!zoomed}
+          disabled={!canPanX}
           accent="var(--video)"
           format={(v) => (v === 0 ? 'CENTER' : v < 0 ? `L ${Math.round(-v * 100)}` : `R ${Math.round(v * 100)}`)}
           onChange={(x) => set({ x })}
@@ -196,38 +217,66 @@ export function FrameControl({ sample, frame, onChange }: FrameProps) {
           step={0.01}
           value={frame.y}
           resetTo={0}
-          disabled={!zoomed}
+          disabled={!canPanY}
           accent="var(--video)"
           format={(v) => (v === 0 ? 'CENTER' : v < 0 ? `UP ${Math.round(-v * 100)}` : `DN ${Math.round(v * 100)}`)}
           onChange={(y) => set({ y })}
         />
-        <button type="button" className="btn" disabled={!zoomed && frame.x === 0 && frame.y === 0} onClick={() => set({ zoom: 1, x: 0, y: 0 })}>
-          WHOLE PICTURE
-        </button>
+        <div className="ctl-frame__btns">
+          {fill > 1.01 && (
+            <button
+              type="button"
+              className={`btn btn--video ${isFill ? 'btn--solid' : ''}`}
+              onClick={() => set({ zoom: fill })}
+              title="Zoom just enough to fill the screen (no black bars)"
+            >
+              FILL
+            </button>
+          )}
+          <button type="button" className="btn" disabled={isWhole} onClick={() => set({ zoom: 1, x: 0, y: 0 })}>
+            WHOLE
+          </button>
+        </div>
       </div>
     </div>
   );
 }
 
-/** CSS transform that shows the same part of a thumbnail as the framing shows on screen. */
-export function frameTransform(f: VideoFrame): string | undefined {
-  if (f.zoom <= 1.001) return undefined;
-  const k = (1 - 1 / f.zoom) * 50;
-  return `scale(${f.zoom}) translate(${-f.x * k}%, ${-f.y * k}%)`;
-}
-
+/**
+ * A thumbnail. With `frame`, it shows exactly what the screen shows for that
+ * framing (same crop, same bars), sized to whatever box it sits in (4:3).
+ */
 export function VideoThumb({ sample, className, frame }: { sample: VideoSample; className?: string; frame?: VideoFrame }) {
-  return sample.thumbnailBlob ? (
+  if (!sample.thumbnailBlob) {
+    return (
+      <div className={`thumb thumb--none ${className ?? ''}`} aria-hidden="true">
+        NO FRAME
+      </div>
+    );
+  }
+  let style: CSSProperties | undefined;
+  if (frame) {
+    const [srcW, srcH] = sampleSize(sample);
+    const W = 400;
+    const H = 300;
+    const g = frameGeometry(srcW, srcH, frame, W, H);
+    style = {
+      position: 'absolute',
+      objectFit: 'fill',
+      left: `${((g.dx - g.sx * g.scale) / W) * 100}%`,
+      top: `${((g.dy - g.sy * g.scale) / H) * 100}%`,
+      width: `${((srcW * g.scale) / W) * 100}%`,
+      height: `${((srcH * g.scale) / H) * 100}%`,
+      maxWidth: 'none',
+    };
+  }
+  return (
     <img
       className={`thumb ${className ?? ''}`}
       src={blobUrl(sample.thumbnailBlob)}
       alt=""
       draggable={false}
-      style={frame ? { transform: frameTransform(frame) } : undefined}
+      style={style}
     />
-  ) : (
-    <div className={`thumb thumb--none ${className ?? ''}`} aria-hidden="true">
-      NO FRAME
-    </div>
   );
 }

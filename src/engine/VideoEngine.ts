@@ -1,5 +1,5 @@
 import type { VideoSample, VideoSource } from '../types/video';
-import { frameRect, type VideoFrame } from '../types/pad';
+import { frameGeometry, type VideoFrame } from '../types/pad';
 import { LOW_H, LOW_W, proceduralVideos } from '../mock/proceduralVideo';
 import { blobUrl } from '../lib/util';
 
@@ -228,24 +228,20 @@ export class VideoEngine {
   }
 }
 
-/**
- * Crops the source to the framing, then fits it inside the canvas (letterboxed,
- * never stretched). Zoom 1 = the whole picture.
- */
+/** Crops the source to the framing and draws it on the canvas (never stretched). */
 function drawFramed(
   g: CanvasRenderingContext2D,
   src: CanvasImageSource,
-  sw0: number,
-  sh0: number,
+  srcW: number,
+  srcH: number,
   frame: VideoFrame,
   w: number,
   h: number,
 ): void {
-  const r = frameRect(frame);
-  const sw = sw0 * r.size;
-  const sh = sh0 * r.size;
-  const s = Math.min(w / sw, h / sh);
-  const dw = sw * s;
-  const dh = sh * s;
-  g.drawImage(src, sw0 * r.left, sh0 * r.top, sw, sh, (w - dw) / 2, (h - dh) / 2, dw, dh);
+  const f = frameGeometry(srcW, srcH, frame, w, h);
+  if (f.dw < w || f.dh < h) {
+    g.fillStyle = '#000';
+    g.fillRect(0, 0, w, h);
+  }
+  g.drawImage(src, f.sx, f.sy, f.sw, f.sh, f.dx, f.dy, f.dw, f.dh);
 }
