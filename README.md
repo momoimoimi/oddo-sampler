@@ -6,6 +6,16 @@ An experimental audiovisual sampler that runs in the browser. Video and audio ar
 
 Version 0.3: Phase 0 (foundation), Phase 1 (interface, mock samples, assignment) and Phase 2 (saving), in the marble console look.
 
+**Play it:** https://momoimoimi.github.io/oddo-sampler/
+
+## Use it anywhere
+
+- The site is published on GitHub Pages. Every push to `main` builds it and deploys it (`.github/workflows/deploy.yml`).
+- **Works offline.** After the first visit a service worker keeps the whole app (and its fonts) on the device, so it opens with no signal. A new deploy is picked up on the next visit with a connection and is used from the reload after that.
+- **Home screen.** iPhone: Safari → Share → Add to Home Screen. Android / Chrome: menu → Install app. It then opens full screen like an app.
+- Projects, imported media and takes stay in each browser on each device; nothing is uploaded.
+- The build uses relative paths (`base: './'`), so `dist/` works at any address.
+
 ## Look
 
 A 90s CD-ROM style console carved from light marble: raised and sunken bevels, a thick stone bezel around the screen with an engraved name plate underneath (like a museum label), an instrument column (position dial, counter card, stone fader) and stone keys for pads. The frame does the styling, so whatever goes on screen (game footage, anime, photos, live action) reads as a framed piece. Colours and textures live in `src/styles/tokens.css`; the marble is inline SVG noise, no image files.
