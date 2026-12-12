@@ -63,7 +63,7 @@ function mockAudio(gen: ProceduralAudioId, n: number): AudioSample {
 export async function createDemoProject(): Promise<Project> {
   const videoGens: ProceduralVideoId[] = ['night-city', 'sunset-bands', 'poly-spin', 'glitch-grid', 'tunnel', 'rain-window'];
   const audioGens: ProceduralAudioId[] = [
-    'train-noise', 'synth-bass', 'drum-loop', 'crystal-bell', 'glitch-blips', 'tape-chord', 'rain-hiss',
+    'low-drone', 'moog-bass', 'drum-loop', 'soft-lead', 'filter-blips', 'tape-chord', 'noise-sweep',
   ];
   const videos = await Promise.all(videoGens.map((g, i) => mockVideo(g, i + 1)));
   const audios = audioGens.map((g, i) => mockAudio(g, i + 1));
@@ -72,15 +72,15 @@ export async function createDemoProject(): Promise<Project> {
   const A = (gen: ProceduralAudioId) => audios[audioGens.indexOf(gen)];
 
   const wiring: [VideoSample | null, AudioSample | null][] = [
-    [V('night-city'), A('train-noise')],
-    [V('sunset-bands'), A('synth-bass')],
+    [V('night-city'), A('low-drone')],
+    [V('sunset-bands'), A('moog-bass')],
     [null, A('drum-loop')],
     [V('poly-spin'), null],
     [V('tunnel'), A('tape-chord')],
-    [V('glitch-grid'), A('glitch-blips')],
-    [V('rain-window'), A('rain-hiss')],
-    [V('night-city'), A('crystal-bell')],
-    [null, A('crystal-bell')],
+    [V('glitch-grid'), A('filter-blips')],
+    [V('rain-window'), A('noise-sweep')],
+    [V('night-city'), A('soft-lead')],
+    [null, A('soft-lead')],
     [V('glitch-grid'), null],
     [V('poly-spin'), A('drum-loop')],
   ];

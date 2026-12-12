@@ -6,13 +6,13 @@
 
 /** Built-in synthesized sounds, used as mock material. */
 export type ProceduralAudioId =
-  | 'train-noise'
-  | 'synth-bass'
+  | 'low-drone'
+  | 'moog-bass'
   | 'drum-loop'
-  | 'crystal-bell'
-  | 'glitch-blips'
+  | 'soft-lead'
+  | 'filter-blips'
   | 'tape-chord'
-  | 'rain-hiss';
+  | 'noise-sweep';
 
 export type AudioSource =
   | { kind: 'file' }
