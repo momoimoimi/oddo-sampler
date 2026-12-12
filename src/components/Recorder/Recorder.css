@@ -105,3 +105,16 @@
 .take__hint {
   margin: 0;
 }
+.take__x {
+  margin-left: auto;
+}
+.take__head .take__meta {
+  margin-left: 8px;
+}
+.take__spacer {
+  flex: 1;
+}
+.take__saved {
+  align-self: center;
+  color: var(--video);
+}

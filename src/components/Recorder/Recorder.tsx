@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useFrame } from '../../hooks/usePlayback';
 import { formatTime } from '../../lib/util';
 import {
@@ -10,6 +10,7 @@ import {
   startRecording,
   stopRecording,
   useRecorder,
+  type Take,
 } from '../../services/Recorder';
 import './Recorder.css';
 
@@ -63,26 +64,58 @@ export function TakePanel() {
     );
   }
   if (rec.state !== 'take') return null;
-  const { take } = rec;
+  return <TakeView take={rec.take} note={note} setNote={setNote} />;
+}
+
+function TakeView({ take, note, setNote }: { take: Take; note: string | null; setNote: (n: string | null) => void }) {
+  const boxRef = useRef<HTMLDivElement>(null);
   const share = canShareTake(take);
   const mb = (take.blob.size / 1024 / 1024).toFixed(1);
   const kind = take.mime.includes('mp4') ? 'MP4' : 'WEBM';
 
-  const onDelete = () => {
-    if (window.confirm('Delete this take?')) {
-      setNote(null);
-      discardTake();
-    }
+  const close = () => {
+    if (!take.saved && !window.confirm('This take is not saved yet. Close and throw it away?')) return;
+    setNote(null);
+    discardTake();
   };
 
+  // Esc closes; other keys don't reach the pads behind the panel
+  const closeRef = useRef(close);
+  closeRef.current = close;
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        closeRef.current();
+        return;
+      }
+      if (boxRef.current?.contains(e.target as Node)) return; // e.g. space on the video
+      e.stopPropagation();
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, []);
+
   return (
-    <div className="take" role="dialog" aria-modal="true" aria-label="Your recording">
-      <div className="take__box stone">
+    <div
+      className="take"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Your recording"
+      onPointerDown={(e) => {
+        if (e.target === e.currentTarget) close();
+      }}
+    >
+      <div className="take__box stone" ref={boxRef}>
         <div className="take__head">
           <h2 className="take__title">TAKE</h2>
           <span className="take__meta mono">
             {formatTime(take.seconds).slice(0, 5)} · {kind} · {mb} MB · 1280×960
           </span>
+          <button type="button" className="btn btn--icon take__x" onClick={close} aria-label="Close" title="Close (Esc)">
+            ✕
+          </button>
         </div>
         <div className="take__screen">
           <video src={take.url} controls playsInline loop />
@@ -104,13 +137,15 @@ export function TakePanel() {
             </button>
           )}
           <button type="button" className={`btn ${share ? '' : 'btn--video btn--solid'}`} onClick={() => downloadTake(take)}>
-            DOWNLOAD
+            SAVE
           </button>
-          <button type="button" className="btn" onClick={onDelete}>
-            DELETE
+          <span className="take__spacer" />
+          {take.saved && <span className="take__saved label">● SAVED</span>}
+          <button type="button" className="btn" onClick={close}>
+            {take.saved ? 'DONE' : 'CLOSE'}
           </button>
         </div>
-        <p className="take__hint label">The take is kept until you delete it or record again. It is not saved in the project.</p>
+        <p className="take__hint label">Takes are not kept in the project: save one before closing.</p>
       </div>
     </div>
   );

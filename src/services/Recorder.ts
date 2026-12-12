@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { audioEngine, videoEngine } from '../engine';
+import { audioEngine, playbackEngine, videoEngine } from '../engine';
 
 /**
  * Records the screen and the sound straight from the app (canvas + master out)
@@ -13,6 +13,8 @@ export interface Take {
   fileName: string;
   mime: string;
   seconds: number;
+  /** Downloaded or shared at least once, so closing the panel loses nothing. */
+  saved: boolean;
 }
 
 export type RecState =
@@ -110,6 +112,7 @@ export function startRecording(): void {
           fileName: `oddo_${stamp()}.${ext}`,
           mime: type,
           seconds: (performance.now() - startedAt) / 1000,
+          saved: false,
         },
       });
     };
@@ -126,8 +129,14 @@ export function startRecording(): void {
   }
 }
 
+/** Stops recording, and the performance with it (the panel would hide the STOP key). */
 export function stopRecording(): void {
   if (recorder && recorder.state !== 'inactive') recorder.stop();
+  playbackEngine.stop();
+}
+
+function markSaved(take: Take) {
+  if (status.state === 'take' && status.take === take) set({ state: 'take', take: { ...take, saved: true } });
 }
 
 function cleanup() {
@@ -150,6 +159,7 @@ export function downloadTake(take: Take): void {
   document.body.appendChild(a);
   a.click();
   a.remove();
+  markSaved(take);
 }
 
 function takeFile(take: Take): File {
@@ -168,6 +178,7 @@ export function canShareTake(take: Take): boolean {
 export async function shareTake(take: Take): Promise<void> {
   try {
     await navigator.share({ files: [takeFile(take)], title: 'ODDO SAMPLER' });
+    markSaved(take);
   } catch (e) {
     // closing the share sheet isn't an error
     if (e instanceof DOMException && e.name === 'AbortError') return;
