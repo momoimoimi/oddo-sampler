@@ -35,11 +35,17 @@ async function mockVideo(gen: ProceduralVideoId, n: number): Promise<VideoSample
   };
 }
 
-function mockAudio(gen: ProceduralAudioId, n: number): AudioSample {
-  const def = proceduralAudios[gen];
-  const data = def.render();
+/** Renders a built-in sound into an AudioBuffer (also used when a saved project is restored). */
+export function proceduralAudioBuffer(gen: ProceduralAudioId): AudioBuffer {
+  const data = proceduralAudios[gen].render();
   const buffer = new AudioBuffer({ length: data.length, sampleRate: MOCK_SAMPLE_RATE, numberOfChannels: 1 });
   buffer.getChannelData(0).set(data);
+  return buffer;
+}
+
+function mockAudio(gen: ProceduralAudioId, n: number): AudioSample {
+  const def = proceduralAudios[gen];
+  const buffer = proceduralAudioBuffer(gen);
   const id = `audio-${String(n).padStart(3, '0')}`;
   audioEngine.setBuffer(id, buffer);
   return {

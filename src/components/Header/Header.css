@@ -155,3 +155,28 @@
     flex: 1 1 auto;
   }
 }
+
+/* save state LEDs */
+.led--ok {
+  background: var(--video-glow);
+  box-shadow: 0 0 6px var(--video-glow), inset -1px -1px 1px rgba(0, 0, 0, 0.25);
+}
+.led--busy {
+  background: #ffc94a;
+  box-shadow: 0 0 6px #ffc94a;
+}
+.led--bad {
+  background: #ff5a4a;
+  box-shadow: 0 0 6px #ff5a4a;
+}
+.hdr__sep {
+  margin: 4px 0;
+  border: 0;
+  border-top: 1px solid rgba(0, 0, 0, 0.18);
+}
+.hdr__note {
+  margin: 2px 8px 6px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: #b3261e;
+}

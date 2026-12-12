@@ -12,6 +12,7 @@ import { usePadKeys } from '../hooks/usePadKeys';
 import { usePlayback } from '../hooks/usePlayback';
 import { padFrame } from '../types/pad';
 import { createDemoProject } from '../mock/demoProject';
+import { askPersistentStorage, loadSavedProject, saveProject } from '../services/ProjectStore';
 import type { Project } from '../types/project';
 import { StoreProvider, useLookup, useStore } from './store';
 import './App.css';
@@ -25,13 +26,18 @@ export function App() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    createDemoProject().then(setProject, (e: unknown) => setError(String(e)));
+    // the saved project if there is one, otherwise the demo kit
+    loadSavedProject()
+      .catch(() => null)
+      .then((saved) => saved ?? createDemoProject())
+      .then(setProject, (e: unknown) => setError(String(e)));
   }, []);
 
   if (error) return <div className="boot mono">BOOT ERROR — {error}</div>;
   if (!project) return <div className="boot mono">LOADING SAMPLES…</div>;
   return (
     <StoreProvider initial={project}>
+      <AutoSave />
       <Instrument />
     </StoreProvider>
   );
@@ -128,4 +134,28 @@ function Instrument() {
       </nav>
     </div>
   );
+}
+
+/** Saves the project a moment after every change (and right away when the page is hidden). */
+function AutoSave() {
+  const { state } = useStore();
+  const project = state.project;
+  const latest = useRef(project);
+  latest.current = project;
+
+  useEffect(() => {
+    askPersistentStorage();
+    const flush = () => {
+      if (document.visibilityState === 'hidden') void saveProject(latest.current);
+    };
+    document.addEventListener('visibilitychange', flush);
+    return () => document.removeEventListener('visibilitychange', flush);
+  }, []);
+
+  useEffect(() => {
+    const t = setTimeout(() => void saveProject(project), 500);
+    return () => clearTimeout(t);
+  }, [project]);
+
+  return null;
 }
