@@ -9,6 +9,8 @@ import { VideoPreview } from '../components/VideoPreview/VideoPreview';
 import { audioEngine, playbackEngine, videoEngine } from '../engine';
 import { thumbnailFromElement } from '../services/MediaImport';
 import { usePadKeys } from '../hooks/usePadKeys';
+import { usePlayback } from '../hooks/usePlayback';
+import { padFrame } from '../types/pad';
 import { createDemoProject } from '../mock/demoProject';
 import type { Project } from '../types/project';
 import { StoreProvider, useLookup, useStore } from './store';
@@ -48,6 +50,14 @@ function Instrument() {
   useEffect(() => {
     audioEngine.setMasterVolume(state.project.masterVolume);
   }, [state.project.masterVolume]);
+
+  // framing edits apply to the clip on screen right away, without restarting it
+  const snap = usePlayback();
+  const showingPad = snap.padId && snap.video === 'playing' ? state.project.pads.find((p) => p.id === snap.padId) : null;
+  const showingFrame = showingPad ? padFrame(showingPad.settings) : null;
+  useEffect(() => {
+    if (showingFrame) videoEngine.setFrame(showingFrame);
+  }, [showingFrame?.zoom, showingFrame?.x, showingFrame?.y]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // a clip that couldn't be thumbnailed at import gets one from its first played frame
   useEffect(() => {

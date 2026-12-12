@@ -1,6 +1,6 @@
 import { forwardRef, memo, type CSSProperties, type DragEvent, type PointerEvent } from 'react';
 import type { AudioSample } from '../../types/audio';
-import { padKind, type Pad as PadData } from '../../types/pad';
+import { padFrame, padKind, type Pad as PadData } from '../../types/pad';
 import type { VideoSample } from '../../types/video';
 import { VideoThumb } from '../common/Controls';
 import { SampleWaveform } from '../SampleWaveform/SampleWaveform';
@@ -75,7 +75,12 @@ export const Pad = memo(
         onDrop={drop}
       >
         <span className="pad__window">
-          {video && <VideoThumb sample={video} className={`pad__thumb ${vOn ? '' : 'is-muted'}`} />}
+          {video && (
+            <VideoThumb sample={video} frame={padFrame(pad.settings)} className={`pad__thumb ${vOn ? '' : 'is-muted'}`} />
+          )}
+          {video && pad.settings.videoZoom > 1.001 && (
+            <span className="pad__zoom">×{pad.settings.videoZoom.toFixed(1)}</span>
+          )}
           {!video && audio && <span className="pad__fill" />}
           {audio && (
             <span className={`pad__wave ${aOn ? '' : 'is-muted'}`}>

@@ -1,5 +1,5 @@
 import type { AudioSample } from '../types/audio';
-import type { Pad } from '../types/pad';
+import { FULL_FRAME, padFrame, type Pad } from '../types/pad';
 import type { VideoSample } from '../types/video';
 import { AudioEngine, type AudioPlayRequest } from './AudioEngine';
 import { VideoEngine, type VideoPlayRequest } from './VideoEngine';
@@ -51,6 +51,7 @@ export function videoRequestFor(pad: Pad | null, v: VideoSample): VideoPlayReque
     trimEnd: v.trimEnd,
     rate: v.playbackSpeed * (pad ? pad.settings.videoPlaybackSpeed : 1),
     loop: pad ? pad.settings.videoLoop : v.loop,
+    frame: pad ? padFrame(pad.settings) : FULL_FRAME,
   };
 }
 

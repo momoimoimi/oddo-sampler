@@ -3,6 +3,7 @@ import { useLookup, useStore } from '../../app/store';
 import { audioEngine, playbackEngine, videoEngine } from '../../engine';
 import type { IdleRenderer } from '../../engine/VideoEngine';
 import { useFrame, usePlayback } from '../../hooks/usePlayback';
+import { useFraming } from '../../hooks/useFraming';
 import { formatTime } from '../../lib/util';
 import './VideoPreview.css';
 
@@ -62,12 +63,18 @@ export function VideoPreview() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const timeRef = useRef<HTMLSpanElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
+  const screenRef = useRef<HTMLDivElement>(null);
   const snap = usePlayback();
-  const { state } = useStore();
+  const { state, dispatch } = useStore();
   const { padVideo, padAudio, videos } = useLookup();
 
   const pad = snap.padId ? state.project.pads.find((p) => p.id === snap.padId) ?? null : null;
   const selected = state.project.pads.find((p) => p.id === state.selectedPadId)!;
+
+  // framing works on the pad whose picture is on screen right now
+  const framingPad = pad && snap.video === 'playing' ? pad : null;
+  useFraming(screenRef, framingPad, dispatch);
+  const zoom = framingPad?.settings.videoZoom ?? 1;
 
   // caption for the standby screen; a ref so the canvas loop always reads the latest
   const captionRef = useRef('');
@@ -110,8 +117,19 @@ export function VideoPreview() {
   return (
     <section className="pv" aria-label="Visual preview">
       <div className="pv__frame stone">
-        <div className={`pv__screen ${isPlaying ? 'is-playing' : ''}`}>
+        <div
+          ref={screenRef}
+          className={`pv__screen ${isPlaying ? 'is-playing' : ''} ${framingPad ? 'can-frame' : ''}`}
+          title={framingPad ? 'Drag to move · wheel / pinch to zoom · double-click to reset' : undefined}
+        >
           <canvas ref={canvasRef} className="pv__canvas" />
+          {framingPad && (
+            <div className="pv__hud pv__hud--tl mono">
+              <span className={`pv__zoom ${zoom > 1.001 ? 'is-on' : ''}`}>
+                {zoom > 1.001 ? `ZOOM ×${zoom.toFixed(1)}` : 'DRAG · PINCH · WHEEL'}
+              </span>
+            </div>
+          )}
           <div className="pv__hud pv__hud--tr mono">
             <span className={`pv__state ${isPlaying ? 'is-on' : ''}`}>{isPlaying ? '▶ PLAY' : '■ STOP'}</span>
           </div>

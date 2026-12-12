@@ -9,6 +9,34 @@ export interface PadSettings {
   audioPitch: number;
   /** Rate multiplier, multiplied with the sample speed. */
   videoPlaybackSpeed: number;
+  /** Framing: 1 = whole picture, 2 = twice as close, up to MAX_ZOOM. */
+  videoZoom: number;
+  /** Framing centre, -1 (left/top edge) .. 0 (middle) .. 1 (right/bottom edge). Only matters when zoomed. */
+  videoPanX: number;
+  videoPanY: number;
+}
+
+export const MAX_ZOOM = 8;
+
+export interface VideoFrame {
+  zoom: number;
+  x: number;
+  y: number;
+}
+
+export const FULL_FRAME: VideoFrame = { zoom: 1, x: 0, y: 0 };
+
+export function padFrame(s: PadSettings): VideoFrame {
+  return { zoom: s.videoZoom, x: s.videoPanX, y: s.videoPanY };
+}
+
+/**
+ * The visible part of a picture for a framing, as fractions of the full picture.
+ * Shared by the engine (drawing), the editor (crop box) and the pad thumbnail.
+ */
+export function frameRect(f: VideoFrame): { left: number; top: number; size: number } {
+  const size = 1 / f.zoom;
+  return { left: ((1 - size) / 2) * (1 + f.x), top: ((1 - size) / 2) * (1 + f.y), size };
 }
 
 /**
@@ -43,6 +71,9 @@ export function defaultPadSettings(): PadSettings {
     audioVolume: 1,
     audioPitch: 1,
     videoPlaybackSpeed: 1,
+    videoZoom: 1,
+    videoPanX: 0,
+    videoPanY: 0,
   };
 }
 

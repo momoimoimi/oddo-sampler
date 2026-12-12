@@ -3,9 +3,9 @@ import { useLookup, useStore } from '../../app/store';
 import { playbackEngine } from '../../engine';
 import { formatSec, rateToSemitones, semitonesToRate } from '../../lib/util';
 import type { AudioSample } from '../../types/audio';
-import { padKind, type Pad, type PadSettings } from '../../types/pad';
+import { padFrame, padKind, type Pad, type PadSettings } from '../../types/pad';
 import type { VideoSample } from '../../types/video';
-import { Slider, Toggle, TrimControl, VideoThumb } from '../common/Controls';
+import { FrameControl, Slider, Toggle, TrimControl, VideoThumb } from '../common/Controls';
 import { SampleWaveform } from '../SampleWaveform/SampleWaveform';
 import './PadEditor.css';
 
@@ -154,6 +154,12 @@ function VideoSection({ pad, video, set }: SectionProps & { video: VideoSample |
             accent="var(--video)"
             format={(v) => `×${v.toFixed(2)}`}
             onChange={(v) => set({ videoPlaybackSpeed: v })}
+          />
+          <span className="label">FRAME · this pad only</span>
+          <FrameControl
+            sample={video}
+            frame={padFrame(s)}
+            onChange={(f) => set({ videoZoom: f.zoom, videoPanX: f.x, videoPanY: f.y })}
           />
           <TrimControl
             tone="video"

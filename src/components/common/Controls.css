@@ -115,3 +115,47 @@
   color: #55555c;
   background: repeating-linear-gradient(0deg, transparent 0 2px, rgba(255, 255, 255, 0.04) 2px 3px), #111114;
 }
+
+/* ---- framing ---- */
+.ctl-frame {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 10px;
+  align-items: start;
+}
+.ctl-frame__view {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border: 2px solid var(--stone);
+  outline: 1px solid var(--stone-deep);
+  background: var(--screen);
+  overflow: hidden;
+  touch-action: none;
+}
+.ctl-frame__view.is-zoomed {
+  cursor: grab;
+}
+.ctl-frame__box {
+  position: absolute;
+  border: 1px solid #fff6c8;
+  box-shadow: 0 0 0 999px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(0, 0, 0, 0.6);
+  background: transparent;
+  pointer-events: none;
+}
+.ctl-frame__knobs {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.ctl-frame__knobs .btn {
+  justify-self: start;
+  margin-top: 4px;
+}
+@media (max-width: 819px) {
+  .ctl-frame {
+    grid-template-columns: 1fr;
+  }
+  .ctl-frame__view {
+    width: 60%;
+  }
+}

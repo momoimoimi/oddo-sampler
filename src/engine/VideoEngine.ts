@@ -1,4 +1,5 @@
 import type { VideoSample, VideoSource } from '../types/video';
+import { frameRect, type VideoFrame } from '../types/pad';
 import { LOW_H, LOW_W, proceduralVideos } from '../mock/proceduralVideo';
 import { blobUrl } from '../lib/util';
 
@@ -19,6 +20,8 @@ export interface VideoPlayRequest {
   trimEnd: number;
   rate: number;
   loop: boolean;
+  /** Which part of the picture to show (zoom + pan). */
+  frame: VideoFrame;
 }
 
 export type VideoPlayState = 'idle' | 'playing' | 'ended';
@@ -137,6 +140,11 @@ export class VideoEngine {
     this.state = 'playing';
   }
 
+  /** Change the framing of what's playing now, without restarting it. */
+  setFrame(frame: VideoFrame): void {
+    if (this.current) this.current.frame = frame;
+  }
+
   stop(): void {
     this.current?.el?.pause();
     this.current = null;
@@ -194,7 +202,7 @@ export class VideoEngine {
     const live = this.current;
     if (live && this.state === 'playing') {
       if (live.el) {
-        this.drawElement(g, live.el, canvas.width, canvas.height);
+        this.drawElement(g, live.el, canvas.width, canvas.height, live.frame);
         const el = live.el;
         if (this.thumbWanted.has(live.sampleId) && el.readyState >= 2 && el.currentTime > live.trimStart + 0.15) {
           this.thumbWanted.delete(live.sampleId);
@@ -204,21 +212,40 @@ export class VideoEngine {
         const t = this.time() ?? live.trimStart;
         proceduralVideos[live.source.generator].draw(this.lowG, t, LOW_W, LOW_H);
         g.imageSmoothingEnabled = false;
-        g.drawImage(this.low, 0, 0, canvas.width, canvas.height);
+        drawFramed(g, this.low, LOW_W, LOW_H, live.frame, canvas.width, canvas.height);
       }
     } else if (this.idleRenderer) {
       this.idleRenderer(g, canvas.width, canvas.height, now);
     }
   }
 
-  private drawElement(g: CanvasRenderingContext2D, el: HTMLVideoElement, w: number, h: number): void {
+  private drawElement(g: CanvasRenderingContext2D, el: HTMLVideoElement, w: number, h: number, frame: VideoFrame): void {
     if (el.readyState < 2 || !el.videoWidth) return; // keep last frame until decoded
     g.fillStyle = '#000';
     g.fillRect(0, 0, w, h);
-    const s = Math.min(w / el.videoWidth, h / el.videoHeight);
-    const dw = el.videoWidth * s;
-    const dh = el.videoHeight * s;
     g.imageSmoothingEnabled = true;
-    g.drawImage(el, (w - dw) / 2, (h - dh) / 2, dw, dh);
+    drawFramed(g, el, el.videoWidth, el.videoHeight, frame, w, h);
   }
+}
+
+/**
+ * Crops the source to the framing, then fits it inside the canvas (letterboxed,
+ * never stretched). Zoom 1 = the whole picture.
+ */
+function drawFramed(
+  g: CanvasRenderingContext2D,
+  src: CanvasImageSource,
+  sw0: number,
+  sh0: number,
+  frame: VideoFrame,
+  w: number,
+  h: number,
+): void {
+  const r = frameRect(frame);
+  const sw = sw0 * r.size;
+  const sh = sh0 * r.size;
+  const s = Math.min(w / sw, h / sh);
+  const dw = sw * s;
+  const dh = sh * s;
+  g.drawImage(src, sw0 * r.left, sh0 * r.top, sw, sh, (w - dw) / 2, (h - dh) / 2, dw, dh);
 }

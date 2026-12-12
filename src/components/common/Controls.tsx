@@ -1,5 +1,6 @@
-import type { CSSProperties, ReactNode } from 'react';
-import { blobUrl, formatSec } from '../../lib/util';
+import { useRef, type CSSProperties, type PointerEvent, type ReactNode } from 'react';
+import { blobUrl, clamp, formatSec } from '../../lib/util';
+import { frameRect, MAX_ZOOM, type VideoFrame } from '../../types/pad';
 import type { VideoSample } from '../../types/video';
 import './Controls.css';
 
@@ -110,9 +111,120 @@ export function TrimControl({ duration, start, end, onChange, tone, children }: 
   );
 }
 
-export function VideoThumb({ sample, className }: { sample: VideoSample; className?: string }) {
+interface FrameProps {
+  sample: VideoSample;
+  frame: VideoFrame;
+  onChange: (f: VideoFrame) => void;
+}
+
+/**
+ * Framing (zoom + position). The small window shows the whole picture with the
+ * part that will be on screen boxed; drag the box to move it.
+ */
+export function FrameControl({ sample, frame, onChange }: FrameProps) {
+  const r = frameRect(frame);
+  const drag = useRef<{ x: number; y: number } | null>(null);
+  const zoomed = frame.zoom > 1.001;
+  const set = (p: Partial<VideoFrame>) => {
+    const f = { ...frame, ...p };
+    onChange({ zoom: clamp(f.zoom, 1, MAX_ZOOM), x: clamp(f.x, -1, 1), y: clamp(f.y, -1, 1) });
+  };
+
+  const onDown = (e: PointerEvent<HTMLDivElement>) => {
+    if (!zoomed) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    drag.current = { x: e.clientX, y: e.clientY };
+  };
+  const onMove = (e: PointerEvent<HTMLDivElement>) => {
+    if (!drag.current) return;
+    const box = e.currentTarget.getBoundingClientRect();
+    const free = 1 - r.size;
+    set({
+      x: frame.x + (2 * (e.clientX - drag.current.x)) / (box.width * free),
+      y: frame.y + (2 * (e.clientY - drag.current.y)) / (box.height * free),
+    });
+    drag.current = { x: e.clientX, y: e.clientY };
+  };
+  const onUp = () => {
+    drag.current = null;
+  };
+
+  return (
+    <div className="ctl-frame">
+      <div
+        className={`ctl-frame__view ${zoomed ? 'is-zoomed' : ''}`}
+        onPointerDown={onDown}
+        onPointerMove={onMove}
+        onPointerUp={onUp}
+        onPointerCancel={onUp}
+        onDoubleClick={() => set({ zoom: 1, x: 0, y: 0 })}
+      >
+        <VideoThumb sample={sample} />
+        <div
+          className="ctl-frame__box"
+          style={{ left: `${r.left * 100}%`, top: `${r.top * 100}%`, width: `${r.size * 100}%`, height: `${r.size * 100}%` }}
+        />
+      </div>
+      <div className="ctl-frame__knobs">
+        <Slider
+          label="ZOOM"
+          min={1}
+          max={MAX_ZOOM}
+          step={0.05}
+          value={frame.zoom}
+          resetTo={1}
+          accent="var(--video)"
+          format={(v) => `×${v.toFixed(2)}`}
+          onChange={(zoom) => set({ zoom })}
+        />
+        <Slider
+          label="X"
+          min={-1}
+          max={1}
+          step={0.01}
+          value={frame.x}
+          resetTo={0}
+          disabled={!zoomed}
+          accent="var(--video)"
+          format={(v) => (v === 0 ? 'CENTER' : v < 0 ? `L ${Math.round(-v * 100)}` : `R ${Math.round(v * 100)}`)}
+          onChange={(x) => set({ x })}
+        />
+        <Slider
+          label="Y"
+          min={-1}
+          max={1}
+          step={0.01}
+          value={frame.y}
+          resetTo={0}
+          disabled={!zoomed}
+          accent="var(--video)"
+          format={(v) => (v === 0 ? 'CENTER' : v < 0 ? `UP ${Math.round(-v * 100)}` : `DN ${Math.round(v * 100)}`)}
+          onChange={(y) => set({ y })}
+        />
+        <button type="button" className="btn" disabled={!zoomed && frame.x === 0 && frame.y === 0} onClick={() => set({ zoom: 1, x: 0, y: 0 })}>
+          WHOLE PICTURE
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/** CSS transform that shows the same part of a thumbnail as the framing shows on screen. */
+export function frameTransform(f: VideoFrame): string | undefined {
+  if (f.zoom <= 1.001) return undefined;
+  const k = (1 - 1 / f.zoom) * 50;
+  return `scale(${f.zoom}) translate(${-f.x * k}%, ${-f.y * k}%)`;
+}
+
+export function VideoThumb({ sample, className, frame }: { sample: VideoSample; className?: string; frame?: VideoFrame }) {
   return sample.thumbnailBlob ? (
-    <img className={`thumb ${className ?? ''}`} src={blobUrl(sample.thumbnailBlob)} alt="" draggable={false} />
+    <img
+      className={`thumb ${className ?? ''}`}
+      src={blobUrl(sample.thumbnailBlob)}
+      alt=""
+      draggable={false}
+      style={frame ? { transform: frameTransform(frame) } : undefined}
+    />
   ) : (
     <div className={`thumb thumb--none ${className ?? ''}`} aria-hidden="true">
       NO FRAME
