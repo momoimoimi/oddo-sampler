@@ -68,7 +68,7 @@ src/
 - UI never touches Web Audio or `<video>` directly; it calls the engines in `src/engine/index.ts`.
 - **AudioEngine**: buffers (sample data) and voices (playback) are kept apart. A new `AudioBufferSourceNode` per trigger. Path: source → voice gain → master → analyser → out; effects go between voice gain and master later.
 - **VideoEngine**: every frame goes through one canvas, so effects can later be a canvas/WebGL pass. File videos play in hidden, muted `<video>` elements. A video sample never makes sound.
-- **PlaybackEngine**: one trigger starts both sides in the same tick; then each loops and ends on its own. One pad at a time for now (`CHOKE_ALL`); voices are already keyed by pad id for polyphony later.
+- **PlaybackEngine**: one trigger starts both sides in the same tick; then each loops and ends on its own. One pad at a time for now (`CHOKE_ALL`), with one exception: a pad with sound but no picture (none assigned, or VIDEO off) leaves the running picture on screen, so drums can play over the last clip. Voices are already keyed by pad id for polyphony later.
 - Samples are stored once and referenced by id, so reusing a clip on many pads never copies it.
 
 ## Browser notes

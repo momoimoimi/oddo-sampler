@@ -74,8 +74,9 @@ export function VideoPreview() {
   const pad = snap.padId ? state.project.pads.find((p) => p.id === snap.padId) ?? null : null;
   const selected = state.project.pads.find((p) => p.id === state.selectedPadId)!;
 
-  // framing works on the pad whose picture is on screen right now
-  const framingPad = pad && snap.video === 'playing' ? pad : null;
+  // framing works on the pad whose picture is on screen right now (an audio-only pad leaves it running)
+  const videoPad = snap.videoPadId ? state.project.pads.find((p) => p.id === snap.videoPadId) ?? null : null;
+  const framingPad = videoPad && snap.video === 'playing' ? videoPad : null;
   const framingVideo = framingPad ? padVideo(framingPad) : null;
   const framingSize: [number, number] = framingVideo ? sampleSize(framingVideo) : [4, 3];
   useFraming(screenRef, framingPad, framingSize, dispatch);
@@ -116,7 +117,7 @@ export function VideoPreview() {
   const isPlaying = snap.video === 'playing' || snap.audio === 'playing';
   const videoName =
     snap.video !== 'off'
-      ? (pad ? padVideo(pad)?.name : videos.get(videoEngine.activeSampleId() ?? '')?.name) ?? null
+      ? (videoPad ? padVideo(videoPad)?.name : videos.get(videoEngine.activeSampleId() ?? '')?.name) ?? null
       : null;
   const audioName = snap.audio !== 'off' && pad ? padAudio(pad)?.name ?? null : null;
 

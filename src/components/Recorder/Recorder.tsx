@@ -93,7 +93,7 @@ function TakeView({ take, note, setNote }: { take: Take; note: string | null; se
         closeRef.current();
         return;
       }
-      if (boxRef.current?.contains(e.target as Node)) return; // e.g. space on the video
+      if (e.target instanceof Node && boxRef.current?.contains(e.target)) return; // e.g. space on the video
       e.stopPropagation();
     };
     window.addEventListener('keydown', onKey, true);

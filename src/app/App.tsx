@@ -60,7 +60,7 @@ function Instrument() {
 
   // framing edits apply to the clip on screen right away, without restarting it
   const snap = usePlayback();
-  const showingPad = snap.padId && snap.video === 'playing' ? state.project.pads.find((p) => p.id === snap.padId) : null;
+  const showingPad = snap.videoPadId && snap.video === 'playing' ? state.project.pads.find((p) => p.id === snap.videoPadId) : null;
   const showingFrame = showingPad ? padFrame(showingPad.settings) : null;
   useEffect(() => {
     if (showingFrame) videoEngine.setFrame(showingFrame);
